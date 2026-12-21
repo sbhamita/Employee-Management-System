@@ -1,0 +1,24 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1>Profile</h1>
+  </div>
+</div>
+<section class="panel">
+  <div class="panel-body profile-grid">
+    <div>
+      <p class="label">Name</p>
+      <p><%= profile.name %></p>
+    </div>
+    <div>
+      <p class="label">Email</p>
+      <p><%= profile.email %></p>
+    </div>
+    <div>
+      <p class="label">Role</p>
+      <p><%= profile.role %></p>
+    </div>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

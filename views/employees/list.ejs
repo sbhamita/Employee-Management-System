@@ -1,0 +1,135 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">People</p>
+    <h1>Employee management</h1>
+  </div>
+  <a class="btn btn-primary" href="/admin/employees/create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add employee</a>
+</div>
+
+<form class="panel filter-panel" method="get" action="/admin/employees">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="search">Search</label>
+      <input class="form-control" id="search" name="search" type="search" value="<%= filters.search %>" placeholder="Name, code, email, or phone">
+    </div>
+    <div>
+      <label class="form-label" for="department_id">Department</label>
+      <select class="form-select" id="department_id" name="department_id">
+        <option value="">All departments</option>
+        <% departments.forEach((department) => { %>
+          <option value="<%= department.id %>" <%= String(filters.department_id) === String(department.id) ? 'selected' : '' %>><%= department.department_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="designation_id">Designation</label>
+      <select class="form-select" id="designation_id" name="designation_id">
+        <option value="">All designations</option>
+        <% designations.forEach((designation) => { %>
+          <option value="<%= designation.id %>" <%= String(filters.designation_id) === String(designation.id) ? 'selected' : '' %>><%= designation.designation_name %> · <%= designation.department_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All statuses</option>
+        <option value="Active" <%= filters.status === 'Active' ? 'selected' : '' %>>Active</option>
+        <option value="Inactive" <%= filters.status === 'Inactive' ? 'selected' : '' %>>Inactive</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="limit">Rows</label>
+      <select class="form-select" id="limit" name="limit">
+        <% [10, 25, 50].forEach((size) => { %>
+          <option value="<%= size %>" <%= Number(filters.limit) === size ? 'selected' : '' %>><%= size %></option>
+        <% }) %>
+      </select>
+    </div>
+    <input type="hidden" name="sort" value="<%= filters.sort %>">
+    <input type="hidden" name="order" value="<%= filters.order %>">
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Apply</button>
+      <a class="btn btn-outline-secondary" href="/admin/employees">Reset</a>
+    </div>
+  </div>
+</form>
+
+<section class="panel">
+  <header class="panel-head">
+    <h2><%= meta.total %> employee<%= meta.total === 1 ? '' : 's' %></h2>
+  </header>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th><a href="<%= sortHrefs.id %>">Employee ID</a></th>
+          <th>Photo</th>
+          <th><a href="<%= sortHrefs.name %>">Name</a></th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th><a href="<%= sortHrefs.joining_date %>">Joined</a></th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!employees.length) { %>
+          <tr>
+            <td colspan="10" class="empty-row">
+              <%= filters.search || filters.department_id || filters.designation_id || filters.status ? 'No employees match these filters.' : 'No employees have been added yet.' %>
+            </td>
+          </tr>
+        <% } %>
+        <% employees.forEach((employee) => { %>
+          <tr>
+            <td class="font-monospace"><%= employee.employee_code %></td>
+            <td><img class="avatar" src="<%= employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="" loading="lazy"></td>
+            <td><%= employee.first_name %> <%= employee.last_name %></td>
+            <td><%= employee.email %></td>
+            <td><%= employee.phone %></td>
+            <td><%= employee.department_name %></td>
+            <td><%= employee.designation_name %></td>
+            <td><%= employee.joining_date %></td>
+            <td><span class="badge <%= employee.employment_status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= employee.employment_status %></span></td>
+            <td>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Actions</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="/admin/employees/<%= employee.id %>">View</a></li>
+                  <li><a class="dropdown-item" href="/admin/employees/<%= employee.id %>/edit">Edit</a></li>
+                  <li>
+                    <form method="post" action="/admin/employees/<%= employee.id %>/delete" data-confirm="Delete <%= employee.first_name %> <%= employee.last_name %>? Attendance and leave history will block this if it still exists.">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="dropdown-item text-danger" type="submit">Delete</button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (meta.total > 0) { %>
+    <div class="panel-foot">
+      <p>Showing <%= (meta.page - 1) * meta.limit + 1 %>–<%= Math.min(meta.page * meta.limit, meta.total) %> of <%= meta.total %></p>
+      <nav aria-label="Employee pages">
+        <ul class="pagination mb-0">
+          <li class="page-item <%= previousHref ? '' : 'disabled' %>">
+            <% if (previousHref) { %><a class="page-link" href="<%= previousHref %>">Previous</a><% } else { %><span class="page-link">Previous</span><% } %>
+          </li>
+          <li class="page-item disabled"><span class="page-link">Page <%= meta.page %> of <%= meta.totalPages %></span></li>
+          <li class="page-item <%= nextHref ? '' : 'disabled' %>">
+            <% if (nextHref) { %><a class="page-link" href="<%= nextHref %>">Next</a><% } else { %><span class="page-link">Next</span><% } %>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  <% } %>
+</section>
+<%- include('../layouts/admin-end') %>

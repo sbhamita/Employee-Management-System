@@ -1,0 +1,27 @@
+<div class="calendar-grid" aria-label="Attendance calendar">
+  <% weekdays.forEach((day) => { %>
+    <div class="calendar-weekday"><%= day %></div>
+  <% }) %>
+  <% cells.forEach((cell) => { %>
+    <% if (!cell.inMonth) { %>
+      <div class="calendar-day is-outside"></div>
+    <% } else { %>
+      <%
+        const tone = cell.status === 'Present' ? 'day-present' : cell.status === 'Absent' ? 'day-absent' : cell.status === 'Half Day' ? 'day-half' : cell.status === 'Leave' ? 'day-leave' : '';
+      %>
+      <div class="calendar-day <%= tone %>">
+        <strong><%= cell.day %></strong>
+        <% if (cell.status) { %>
+          <span class="badge <%= attendanceBadge(cell.status) %>"><%= cell.status %></span>
+        <% } else if (cell.counts) { %>
+          <ul class="calendar-counts">
+            <% if (cell.counts.Present) { %><li><span class="badge text-bg-success"><%= cell.counts.Present %> present</span></li><% } %>
+            <% if (cell.counts.Absent) { %><li><span class="badge text-bg-danger"><%= cell.counts.Absent %> absent</span></li><% } %>
+            <% if (cell.counts['Half Day']) { %><li><span class="badge text-bg-warning"><%= cell.counts['Half Day'] %> half day</span></li><% } %>
+            <% if (cell.counts.Leave) { %><li><span class="badge text-bg-info"><%= cell.counts.Leave %> leave</span></li><% } %>
+          </ul>
+        <% } %>
+      </div>
+    <% } %>
+  <% }) %>
+</div>

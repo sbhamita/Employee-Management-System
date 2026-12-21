@@ -1,0 +1,118 @@
+<%- include('../layouts/admin-layout') %>
+<%
+  const employeesCount = Number(department.employee_count);
+  const designationsCount = Number(department.designation_count);
+  const blocked = employeesCount > 0 || designationsCount > 0;
+  const confirmText = blocked
+    ? `Delete ${department.department_name}? It still has ${employeesCount} employee(s) and ${designationsCount} designation(s), so this delete will be refused. Related records stay in place.`
+    : `Delete ${department.department_name}? This cannot be undone.`;
+%>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Department <%= department.id %></p>
+    <h1><%= department.department_name %></h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/departments">Back to list</a>
+    <a class="btn btn-primary" href="/admin/departments/<%= department.id %>/edit">Edit</a>
+    <form method="post" action="/admin/departments/<%= department.id %>/delete" data-confirm="<%= confirmText %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="return_to" value="/admin/departments/<%= department.id %>">
+      <button class="btn btn-outline-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<section class="profile-layout">
+  <article class="panel profile-card">
+    <h2><%= department.department_name %></h2>
+    <p><%= employeesCount %> employee<%= employeesCount === 1 ? '' : 's' %></p>
+    <p><%= designationsCount %> designation<%= designationsCount === 1 ? '' : 's' %></p>
+    <span class="badge <%= department.status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= department.status %></span>
+  </article>
+
+  <div class="detail-stack">
+    <article class="panel">
+      <header class="panel-head"><h2>Department information</h2></header>
+      <dl class="detail-grid">
+        <div><dt>Department ID</dt><dd class="font-monospace"><%= department.id %></dd></div>
+        <div><dt>Status</dt><dd><%= department.status %></dd></div>
+        <div><dt>Created</dt><dd><%= formatDate(department.created_at) %></dd></div>
+        <div><dt>Updated</dt><dd><%= formatDate(department.updated_at) %></dd></div>
+        <div class="form-span"><dt>Description</dt><dd><%= department.description || 'No description has been added.' %></dd></div>
+      </dl>
+    </article>
+
+    <article class="panel">
+      <header class="panel-head">
+        <h2>Designations</h2>
+        <a class="btn btn-sm btn-outline-primary" href="/admin/designations/create?department_id=<%= department.id %>">Add designation</a>
+      </header>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Employees</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!designations.length) { %>
+              <tr>
+                <td colspan="4" class="empty-row">No designations belong to this department yet.</td>
+              </tr>
+            <% } %>
+            <% designations.forEach((designation) => { %>
+              <tr>
+                <td class="font-monospace"><%= designation.id %></td>
+                <td><a href="/admin/designations/<%= designation.id %>"><%= designation.designation_name %></a></td>
+                <td><%= Number(designation.employee_count) %></td>
+                <td><%= formatDate(designation.created_at) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel">
+      <header class="panel-head">
+        <h2>Employees</h2>
+        <a class="btn btn-sm btn-outline-primary" href="/admin/employees?department_id=<%= department.id %>">View in employee list</a>
+      </header>
+      <% if (employeeTotal > employees.length) { %>
+        <p class="chart-caption px-3 pt-3 mb-0">Showing the first <%= employees.length %> of <%= employeeTotal %> employees.</p>
+      <% } %>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Designation</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (!employees.length) { %>
+              <tr>
+                <td colspan="4" class="empty-row">No employees are assigned to this department.</td>
+              </tr>
+            <% } %>
+            <% employees.forEach((employee) => { %>
+              <tr>
+                <td class="font-monospace"><%= employee.employee_code %></td>
+                <td><a href="/admin/employees/<%= employee.id %>"><%= employee.first_name %> <%= employee.last_name %></a></td>
+                <td><%= employee.designation_name %></td>
+                <td><span class="badge <%= employee.employment_status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= employee.employment_status %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

@@ -1,0 +1,32 @@
+<aside class="offcanvas-lg offcanvas-start admin-sidebar text-white" tabindex="-1" id="adminSidebar" aria-label="Admin menu">
+  <div class="offcanvas-header">
+    <button class="btn-close btn-close-white" type="button" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Close menu"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column p-0">
+    <a class="sidebar-brand" href="/admin/dashboard">
+      <span class="sidebar-mark" aria-hidden="true">EMS</span>
+      <span>
+        <strong>Employee MS</strong>
+        <small>Admin panel</small>
+      </span>
+    </a>
+    <nav class="sidebar-nav">
+      <a class="<%= activeNav === 'dashboard' ? 'is-active' : '' %>" href="/admin/dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>Dashboard</span></a>
+      <a class="<%= activeNav === 'employees' ? 'is-active' : '' %>" href="/admin/employees"><i class="bi bi-people" aria-hidden="true"></i><span>Employee management</span></a>
+      <a class="<%= activeNav === 'departments' ? 'is-active' : '' %>" href="/admin/departments"><i class="bi bi-building" aria-hidden="true"></i><span>Department management</span></a>
+      <a class="<%= activeNav === 'designations' ? 'is-active' : '' %>" href="/admin/designations"><i class="bi bi-bookmark-star" aria-hidden="true"></i><span>Designation management</span></a>
+      <a class="<%= activeNav === 'attendance' ? 'is-active' : '' %>" href="/admin/attendance"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Attendance management</span></a>
+      <a class="<%= activeNav === 'attendance-reports' ? 'is-active' : '' %>" href="/admin/attendance/reports"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i><span>Attendance reports</span></a>
+      <a class="<%= activeNav === 'leaves' ? 'is-active' : '' %>" href="/admin/leaves"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Leave management</span></a>
+      <a class="<%= activeNav === 'leave-reports' ? 'is-active' : '' %>" href="/admin/leaves/reports"><i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Leave reports</span></a>
+      <% if (admin && admin.role === 'super_admin') { %>
+        <a class="<%= activeNav === 'settings' ? 'is-active' : '' %>" href="/admin/settings"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Admin management</span></a>
+      <% } %>
+      <a class="<%= activeNav === 'profile' ? 'is-active' : '' %>" href="/admin/profile"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Profile</span></a>
+    </nav>
+    <form class="sidebar-logout" method="post" action="/admin/logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span></button>
+    </form>
+  </div>
+</aside>

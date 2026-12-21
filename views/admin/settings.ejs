@@ -1,0 +1,38 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">super_admin</p>
+    <h1>Admin management</h1>
+  </div>
+</div>
+<section class="panel">
+  <div class="panel-body">
+    <p>This page is available only to the <strong>super_admin</strong> role. Passwords stay in the database as hashes and are not shown here.</p>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!admins.length) { %>
+          <tr><td colspan="4" class="empty-row">No admin accounts are stored yet.</td></tr>
+        <% } %>
+        <% admins.forEach((account) => { %>
+          <tr>
+            <td><%= account.name %></td>
+            <td><%= account.email %></td>
+            <td><%= account.role %></td>
+            <td><%= account.created_on %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

@@ -1,0 +1,113 @@
+<%- include('../layouts/admin-layout') %>
+<%
+  function sortClass(column) {
+    if (filters.sort !== column) return '';
+    return filters.order === 'desc' ? 'is-sorted-desc' : 'is-sorted-asc';
+  }
+%>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Organization</p>
+    <h1>Department management</h1>
+  </div>
+  <a class="btn btn-primary" href="/admin/departments/create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add department</a>
+</div>
+
+<form class="panel filter-panel" method="get" action="/admin/departments">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="search">Search</label>
+      <input class="form-control" id="search" name="search" type="search" value="<%= filters.search %>" placeholder="Department name" maxlength="100">
+    </div>
+    <div>
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All statuses</option>
+        <option value="Active" <%= filters.status === 'Active' ? 'selected' : '' %>>Active</option>
+        <option value="Inactive" <%= filters.status === 'Inactive' ? 'selected' : '' %>>Inactive</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="limit">Rows</label>
+      <select class="form-select" id="limit" name="limit">
+        <% [10, 25, 50].forEach((size) => { %>
+          <option value="<%= size %>" <%= Number(filters.limit) === size ? 'selected' : '' %>><%= size %></option>
+        <% }) %>
+      </select>
+    </div>
+    <input type="hidden" name="sort" value="<%= filters.sort %>">
+    <input type="hidden" name="order" value="<%= filters.order %>">
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit" data-loading-label="Loading…">Apply</button>
+      <a class="btn btn-outline-secondary" href="/admin/departments">Reset</a>
+    </div>
+  </div>
+</form>
+
+<section class="panel">
+  <header class="panel-head">
+    <h2><%= meta.total %> department<%= meta.total === 1 ? '' : 's' %></h2>
+  </header>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th><a class="<%= sortClass('id') %>" href="<%= sortHrefs.id %>">Department ID</a></th>
+          <th><a class="<%= sortClass('name') %>" href="<%= sortHrefs.name %>">Name</a></th>
+          <th>Description</th>
+          <th><a class="<%= sortClass('employee_count') %>" href="<%= sortHrefs.employee_count %>">Employees</a></th>
+          <th><a class="<%= sortClass('designation_count') %>" href="<%= sortHrefs.designation_count %>">Designations</a></th>
+          <th><a class="<%= sortClass('created_at') %>" href="<%= sortHrefs.created_at %>">Created</a></th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!departments.length) { %>
+          <tr>
+            <td colspan="8" class="empty-row">
+              <%= filters.search || filters.status ? 'No departments match these filters.' : 'No departments have been added yet.' %>
+            </td>
+          </tr>
+        <% } %>
+        <% departments.forEach((department) => { %>
+          <%
+            const employees = Number(department.employee_count);
+            const designations = Number(department.designation_count);
+            const blocked = employees > 0 || designations > 0;
+            const confirmText = blocked
+              ? `Delete ${department.department_name}? It still has ${employees} employee(s) and ${designations} designation(s), so this delete will be refused. Related records stay in place.`
+              : `Delete ${department.department_name}? This cannot be undone.`;
+          %>
+          <tr>
+            <td class="font-monospace"><%= department.id %></td>
+            <td><a href="/admin/departments/<%= department.id %>"><%= department.department_name %></a></td>
+            <td class="cell-clip" title="<%= department.description || '' %>"><%= department.description || '—' %></td>
+            <td><a href="/admin/employees?department_id=<%= department.id %>"><%= employees %></a></td>
+            <td><a href="/admin/designations?department_id=<%= department.id %>"><%= designations %></a></td>
+            <td><%= formatDate(department.created_at) %></td>
+            <td><span class="badge <%= department.status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= department.status %></span></td>
+            <td>
+              <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Actions</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="/admin/departments/<%= department.id %>">View</a></li>
+                  <li><a class="dropdown-item" href="/admin/departments/<%= department.id %>/edit">Edit</a></li>
+                  <li>
+                    <form method="post" action="/admin/departments/<%= department.id %>/delete" data-confirm="<%= confirmText %>">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="return_to" value="<%= listHref %>">
+                      <button class="dropdown-item text-danger" type="submit">Delete</button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pager', { pagerLabel: 'Department pages' }) %>
+</section>
+<%- include('../layouts/admin-end') %>

@@ -1,0 +1,43 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Month</p>
+    <h1>Attendance calendar</h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/attendance/calendar?month=<%= previous.year %>-<%= String(previous.month).padStart(2, '0') %><%= employeeId ? '&employee_id=' + employeeId : '' %>">Previous month</a>
+    <a class="btn btn-outline-secondary" href="/admin/attendance/calendar?month=<%= next.year %>-<%= String(next.month).padStart(2, '0') %><%= employeeId ? '&employee_id=' + employeeId : '' %>">Next month</a>
+  </div>
+</div>
+
+<form class="panel filter-panel" method="get" action="/admin/attendance/calendar">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="month">Month</label>
+      <input class="form-control" id="month" name="month" type="month" value="<%= monthKey %>">
+    </div>
+    <div>
+      <label class="form-label" for="employee_id">Employee</label>
+      <select class="form-select" id="employee_id" name="employee_id">
+        <option value="">All employees</option>
+        <% employees.forEach((person) => { %>
+          <option value="<%= person.id %>" <%= String(employeeId) === String(person.id) ? 'selected' : '' %>><%= person.employee_code %> · <%= person.first_name %> <%= person.last_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit" data-loading-label="Loading…">Show</button>
+    </div>
+  </div>
+</form>
+
+<section class="panel">
+  <header class="panel-head">
+    <h2><%= label %><% if (employee) { %> · <%= employee.first_name %> <%= employee.last_name %><% } %></h2>
+  </header>
+  <div class="panel-body">
+    <p class="chart-caption">Green is present, red is absent, amber is half day, and blue is leave. With all employees selected, each day shows how many people have that status.</p>
+    <%- include('../partials/calendar-grid') %>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

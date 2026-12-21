@@ -1,0 +1,59 @@
+<%- include('../layouts/admin-layout') %>
+<% const departmentLocked = mode === 'edit' && designation && Number(designation.employee_count) > 0; %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><%= mode === 'create' ? 'New designation' : 'Edit designation' %></p>
+    <h1><%= mode === 'create' ? 'Add designation' : 'Edit designation' %></h1>
+  </div>
+</div>
+
+<% if (!departments.length) { %>
+  <div class="alert alert-warning" role="status">Add a department before you add a designation. Designations always belong to one department.</div>
+<% } %>
+
+<form method="post" action="<%= mode === 'create' ? '/admin/designations' : '/admin/designations/' + designation.id + '/update' %>" data-loading>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (departmentLocked) { %>
+    <input type="hidden" name="department_id" value="<%= designation.department_id %>">
+  <% } %>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Designation information</h2></header>
+    <div class="panel-body form-grid">
+      <div>
+        <label class="form-label" for="designation_name">Designation name <span class="req">*</span></label>
+        <input class="form-control <%= errors.designation_name ? 'is-invalid' : '' %>" id="designation_name" name="designation_name" value="<%= values.designation_name || '' %>" required maxlength="100" <%= departments.length ? '' : 'disabled' %>>
+        <% if (errors.designation_name) { %><div class="invalid-feedback"><%= errors.designation_name %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="department_id">Department <span class="req">*</span></label>
+        <select class="form-select <%= errors.department_id ? 'is-invalid' : '' %>" id="department_id" name="department_id" <%= departmentLocked || !departments.length ? 'disabled' : '' %> required>
+          <option value="">Select a department</option>
+          <% departments.forEach((department) => { %>
+            <option value="<%= department.id %>" <%= String(values.department_id) === String(department.id) ? 'selected' : '' %>><%= department.department_name %><%= department.status === 'Inactive' ? ' (Inactive)' : '' %></option>
+          <% }) %>
+        </select>
+        <% if (errors.department_id) { %><div class="invalid-feedback"><%= errors.department_id %></div><% } %>
+        <% if (departmentLocked) { %>
+          <div class="form-text">This designation stays in <%= designation.department_name %> while <%= Number(designation.employee_count) %> employee<%= Number(designation.employee_count) === 1 ? ' is' : 's are' %> assigned to it. Moving it would leave those employees in a different department from their job title.</div>
+        <% } else if (mode === 'edit') { %>
+          <div class="form-text">No employees hold this designation, so you can move it to another department. The same name can exist in two departments, but not twice in one department.</div>
+        <% } else { %>
+          <div class="form-text">The same designation name can exist in another department. It cannot be repeated inside this department.</div>
+        <% } %>
+      </div>
+      <div class="form-span">
+        <label class="form-label" for="description">Description</label>
+        <textarea class="form-control <%= errors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="4" maxlength="2000" <%= departments.length ? '' : 'disabled' %>><%= values.description || '' %></textarea>
+        <% if (errors.description) { %><div class="invalid-feedback"><%= errors.description %></div><% } %>
+        <div class="form-text">Designations do not have an Active or Inactive status. The department status covers that.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-buttons">
+    <button class="btn btn-primary" type="submit" data-loading-label="Saving…" <%= departments.length ? '' : 'disabled' %>><%= mode === 'create' ? 'Save designation' : 'Save changes' %></button>
+    <a class="btn btn-outline-secondary" href="<%= mode === 'create' ? '/admin/designations' : '/admin/designations/' + designation.id %>">Cancel</a>
+  </div>
+</form>
+<%- include('../layouts/admin-end') %>

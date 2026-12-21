@@ -1,0 +1,54 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Application</p>
+    <h1>Apply for leave</h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="/admin/leaves">Back to leave</a>
+</div>
+
+<form class="panel" method="post" action="/admin/leaves" enctype="multipart/form-data" data-loading>
+  <div class="panel-body form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div>
+      <label class="form-label" for="employee_id">Employee</label>
+      <select class="form-select" id="employee_id" name="employee_id" required>
+        <option value="">Choose an employee</option>
+        <% employees.forEach((employee) => { %>
+          <option value="<%= employee.id %>" <%= String(values.employee_id) === String(employee.id) ? 'selected' : '' %>><%= employee.employee_code %> · <%= employee.first_name %> <%= employee.last_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="leave_type">Leave type</label>
+      <select class="form-select" id="leave_type" name="leave_type" required>
+        <option value="">Choose a type</option>
+        <% leaveTypes.forEach((type) => { %>
+          <option value="<%= type %>" <%= values.leave_type === type ? 'selected' : '' %>><%= type %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="start_date">Start date</label>
+      <input class="form-control" id="start_date" name="start_date" type="date" value="<%= values.start_date %>" required>
+    </div>
+    <div>
+      <label class="form-label" for="end_date">End date</label>
+      <input class="form-control" id="end_date" name="end_date" type="date" value="<%= values.end_date %>" required>
+    </div>
+    <div>
+      <label class="form-label" for="reason">Reason</label>
+      <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="500" required><%= values.reason %></textarea>
+    </div>
+    <div>
+      <label class="form-label" for="document">Supporting document</label>
+      <input class="form-control" id="document" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+      <div class="form-text">Optional. PDF, JPG, or PNG, up to 2 MB. Leave days are counted on the server from the start and end dates.</div>
+    </div>
+  </div>
+  <div class="form-buttons">
+    <button class="btn btn-primary" type="submit" data-loading-label="Saving…">Submit request</button>
+    <a class="btn btn-outline-secondary" href="/admin/leaves/requests">Cancel</a>
+  </div>
+</form>
+<%- include('../layouts/admin-end') %>

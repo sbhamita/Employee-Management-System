@@ -1,0 +1,330 @@
+const { validationResult } = require('express-validator');
+const asyncHandler = require('../middleware/asyncHandler');
+const departmentService = require('../services/departmentService');
+const designationService = require('../services/designationService');
+const employeeService = require('../services/employeeService');
+const { peekNextEmployeeCode } = require('../utils/generateEmployeeId');
+const { removeStored } = require('../utils/profileImage');
+
+function fieldErrors(result) {
+  const errors = {};
+
+  result.array().forEach((error) => {
+    if (!errors[error.path]) {
+      errors[error.path] = error.msg;
+    }
+  });
+
+  return errors;
+}
+
+function redirectWithFlash(req, res, type, message, location) {
+  req.session.flash = { type, message };
+  req.session.save(() => res.redirect(location));
+}
+
+function listFilters(query) {
+  return {
+    search: query.search || '',
+    department_id: query.department_id || '',
+    designation_id: query.designation_id || '',
+    status: query.status || '',
+    sort: query.sort || 'joining_date',
+    order: String(query.order || 'desc').toLowerCase() === 'asc' ? 'asc' : 'desc',
+    limit: query.limit || 10,
+    page: query.page || 1
+  };
+}
+
+function listHref(filters, overrides = {}) {
+  const params = new URLSearchParams();
+  const values = { ...filters, ...overrides };
+
+  ['search', 'department_id', 'designation_id', 'status', 'sort', 'order', 'limit', 'page'].forEach((key) => {
+    if (values[key] !== undefined && values[key] !== '') {
+      params.set(key, String(values[key]));
+    }
+  });
+
+  const text = params.toString();
+  return text ? `/admin/employees?${text}` : '/admin/employees';
+}
+
+async function formOptions() {
+  const [departments, designations] = await Promise.all([
+    departmentService.list({}),
+    designationService.list({})
+  ]);
+
+  return {
+    departments: departments.rows,
+    designations: designations.rows
+  };
+}
+
+function renderMissing(res) {
+  return res.status(404).render('errors/404', {
+    title: 'Employee not found',
+    message: 'That employee record does not exist.',
+    backHref: '/admin/employees',
+    backLabel: 'Back to employees'
+  });
+}
+
+async function renderForm(res, { mode, title, values, errors = {}, pageError = '', employee = null }) {
+  const options = await formOptions();
+  const nextCode = mode === 'create' ? await peekNextEmployeeCode() : employee.employee_code;
+  res.locals.activeNav = 'employees';
+  return res.status(pageError || Object.keys(errors).length ? 422 : 200).render('employees/form', {
+    title,
+    mode,
+    values,
+    errors,
+    pageError,
+    employee,
+    nextCode,
+    includeEmployeeForm: true,
+    ...options
+  });
+}
+
+const index = asyncHandler(async (req, res) => {
+  const result = validationResult(req);
+  const filters = listFilters(result.isEmpty() ? req.query : {});
+  const listed = await employeeService.list(result.isEmpty() ? req.query : {});
+  const options = await formOptions();
+  const sortOrder = (sort) => (filters.sort === sort && filters.order === 'asc' ? 'desc' : 'asc');
+  res.locals.activeNav = 'employees';
+  res.render('employees/list', {
+    title: 'Employees',
+    employees: listed.rows,
+    meta: listed.meta,
+    filters,
+    pageError: result.isEmpty() ? '' : result.array()[0].msg,
+    departments: options.departments,
+    designations: options.designations,
+    previousHref: listed.meta.page > 1 ? listHref(filters, { page: listed.meta.page - 1 }) : '',
+    nextHref: listed.meta.page < listed.meta.totalPages ? listHref(filters, { page: listed.meta.page + 1 }) : '',
+    sortHrefs: {
+      id: listHref(filters, { sort: 'id', order: sortOrder('id'), page: 1 }),
+      name: listHref(filters, { sort: 'name', order: sortOrder('name'), page: 1 }),
+      joining_date: listHref(filters, { sort: 'joining_date', order: sortOrder('joining_date'), page: 1 })
+    }
+  });
+});
+
+const createPage = asyncHandler(async (req, res) => {
+  await renderForm(res, {
+    mode: 'create',
+    title: 'Add employee',
+    values: { employment_status: 'Active', gender: '' }
+  });
+});
+
+const create = asyncHandler(async (req, res) => {
+  const result = validationResult(req);
+  const errors = fieldErrors(result);
+
+  if (!result.isEmpty() || req.fileError) {
+    if (req.storedProfileImage) {
+      removeStored(req.storedProfileImage);
+    }
+
+    await renderForm(res, {
+      mode: 'create',
+      title: 'Add employee',
+      values: req.body,
+      errors,
+      pageError: req.fileError || ''
+    });
+    return;
+  }
+
+  try {
+    const employee = await employeeService.create(req.body, {
+      profileImage: req.storedProfileImage
+    });
+    redirectWithFlash(req, res, 'success', `${employee.first_name} ${employee.last_name} was added.`, `/admin/employees/${employee.id}`);
+  } catch (error) {
+    if (req.storedProfileImage) {
+      removeStored(req.storedProfileImage);
+    }
+
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    await renderForm(res, {
+      mode: 'create',
+      title: 'Add employee',
+      values: req.body,
+      pageError: error.message
+    });
+  }
+});
+
+const show = asyncHandler(async (req, res) => {
+  if (!validationResult(req).isEmpty()) {
+    renderMissing(res);
+    return;
+  }
+
+  try {
+    const employee = await employeeService.getById(req.params.id);
+    res.locals.activeNav = 'employees';
+    res.render('employees/show', {
+      title: `${employee.first_name} ${employee.last_name}`,
+      employee
+    });
+  } catch (error) {
+    if (error.statusCode === 404) {
+      renderMissing(res);
+      return;
+    }
+
+    throw error;
+  }
+});
+
+const editPage = asyncHandler(async (req, res) => {
+  if (!validationResult(req).isEmpty()) {
+    renderMissing(res);
+    return;
+  }
+
+  try {
+    const employee = await employeeService.getById(req.params.id);
+    await renderForm(res, {
+      mode: 'edit',
+      title: `Edit ${employee.first_name} ${employee.last_name}`,
+      values: employee,
+      employee
+    });
+  } catch (error) {
+    if (error.statusCode === 404) {
+      renderMissing(res);
+      return;
+    }
+
+    throw error;
+  }
+});
+
+const update = asyncHandler(async (req, res) => {
+  const employeeId = req.params.id;
+  const result = validationResult(req);
+
+  if (result.array().some((error) => error.path === 'id')) {
+    if (req.storedProfileImage) {
+      removeStored(req.storedProfileImage);
+    }
+
+    renderMissing(res);
+    return;
+  }
+
+  let current;
+
+  try {
+    current = await employeeService.getById(employeeId);
+  } catch (error) {
+    if (req.storedProfileImage) {
+      removeStored(req.storedProfileImage);
+    }
+
+    if (error.statusCode === 404) {
+      renderMissing(res);
+      return;
+    }
+
+    throw error;
+  }
+
+  const errors = fieldErrors(result);
+
+  if (!result.isEmpty() || req.fileError) {
+    if (req.storedProfileImage) {
+      removeStored(req.storedProfileImage);
+    }
+
+    await renderForm(res, {
+      mode: 'edit',
+      title: `Edit ${current.first_name} ${current.last_name}`,
+      values: { ...current, ...req.body },
+      errors,
+      pageError: req.fileError || '',
+      employee: current
+    });
+    return;
+  }
+
+  try {
+    const employee = await employeeService.update(employeeId, req.body, {
+      profileImage: req.storedProfileImage
+    });
+
+    if (req.storedProfileImage && current.profile_image && current.profile_image !== req.storedProfileImage) {
+      removeStored(current.profile_image);
+    }
+
+    redirectWithFlash(req, res, 'success', 'Employee details were saved.', `/admin/employees/${employee.id}`);
+  } catch (error) {
+    if (req.storedProfileImage) {
+      removeStored(req.storedProfileImage);
+    }
+
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    await renderForm(res, {
+      mode: 'edit',
+      title: `Edit ${current.first_name} ${current.last_name}`,
+      values: { ...current, ...req.body },
+      pageError: error.message,
+      employee: current
+    });
+  }
+});
+
+const remove = asyncHandler(async (req, res) => {
+  if (!validationResult(req).isEmpty()) {
+    renderMissing(res);
+    return;
+  }
+
+  let current;
+
+  try {
+    current = await employeeService.getById(req.params.id);
+  } catch (error) {
+    if (error.statusCode === 404) {
+      redirectWithFlash(req, res, 'error', 'That employee record does not exist.', '/admin/employees');
+      return;
+    }
+
+    throw error;
+  }
+
+  try {
+    await employeeService.remove(req.params.id);
+    removeStored(current.profile_image);
+    redirectWithFlash(req, res, 'success', `${current.first_name} ${current.last_name} was deleted.`, '/admin/employees');
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, `/admin/employees/${current.id}`);
+  }
+});
+
+module.exports = {
+  index,
+  createPage,
+  create,
+  show,
+  editPage,
+  update,
+  remove
+};

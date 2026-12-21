@@ -1,0 +1,127 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><%= mode === 'create' ? 'New employee' : 'Edit employee' %></p>
+    <h1><%= mode === 'create' ? 'Add employee' : 'Edit employee' %></h1>
+  </div>
+</div>
+
+<form class="employee-form" method="post" action="<%= mode === 'create' ? '/admin/employees' : '/admin/employees/' + employee.id + '/update' %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="panel">
+    <header class="panel-head"><h2>Personal information</h2></header>
+    <div class="panel-body form-grid">
+      <div>
+        <label class="form-label" for="first_name">First name <span class="req">*</span></label>
+        <input class="form-control <%= errors.first_name ? 'is-invalid' : '' %>" id="first_name" name="first_name" value="<%= values.first_name || '' %>" required maxlength="80">
+        <% if (errors.first_name) { %><div class="invalid-feedback"><%= errors.first_name %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="last_name">Last name <span class="req">*</span></label>
+        <input class="form-control <%= errors.last_name ? 'is-invalid' : '' %>" id="last_name" name="last_name" value="<%= values.last_name || '' %>" required maxlength="80">
+        <% if (errors.last_name) { %><div class="invalid-feedback"><%= errors.last_name %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="gender">Gender <span class="req">*</span></label>
+        <select class="form-select <%= errors.gender ? 'is-invalid' : '' %>" id="gender" name="gender" required>
+          <option value="">Select</option>
+          <% ['Male', 'Female', 'Other'].forEach((gender) => { %>
+            <option value="<%= gender %>" <%= values.gender === gender ? 'selected' : '' %>><%= gender %></option>
+          <% }) %>
+        </select>
+        <% if (errors.gender) { %><div class="invalid-feedback"><%= errors.gender %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="date_of_birth">Date of birth <span class="req">*</span></label>
+        <input class="form-control <%= errors.date_of_birth ? 'is-invalid' : '' %>" id="date_of_birth" name="date_of_birth" type="date" value="<%= values.date_of_birth || '' %>" required>
+        <% if (errors.date_of_birth) { %><div class="invalid-feedback"><%= errors.date_of_birth %></div><% } %>
+      </div>
+      <div class="form-span">
+        <label class="form-label" for="address">Address <span class="req">*</span></label>
+        <input class="form-control <%= errors.address ? 'is-invalid' : '' %>" id="address" name="address" value="<%= values.address || '' %>" required maxlength="255">
+        <% if (errors.address) { %><div class="invalid-feedback"><%= errors.address %></div><% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Contact information</h2></header>
+    <div class="panel-body form-grid">
+      <div>
+        <label class="form-label" for="email">Email address <span class="req">*</span></label>
+        <input class="form-control <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" type="email" value="<%= values.email || '' %>" required maxlength="255">
+        <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="phone">Phone number <span class="req">*</span></label>
+        <input class="form-control <%= errors.phone ? 'is-invalid' : '' %>" id="phone" name="phone" value="<%= values.phone || '' %>" required maxlength="20">
+        <% if (errors.phone) { %><div class="invalid-feedback"><%= errors.phone %></div><% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Employment information</h2></header>
+    <div class="panel-body form-grid">
+      <div>
+        <label class="form-label" for="employee_code">Employee code</label>
+        <input class="form-control" id="employee_code" value="<%= nextCode %>" readonly>
+        <div class="form-text"><%= mode === 'create' ? 'This code is assigned when you save. It can change if another employee is added first.' : 'Employee codes stay the same after they are assigned.' %></div>
+      </div>
+      <div>
+        <label class="form-label" for="department_id">Department <span class="req">*</span></label>
+        <select class="form-select <%= errors.department_id ? 'is-invalid' : '' %>" id="department_id" name="department_id" required>
+          <option value="">Select a department</option>
+          <% departments.forEach((department) => { %>
+            <option value="<%= department.id %>" <%= String(values.department_id) === String(department.id) ? 'selected' : '' %>><%= department.department_name %></option>
+          <% }) %>
+        </select>
+        <% if (errors.department_id) { %><div class="invalid-feedback"><%= errors.department_id %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="designation_id">Designation <span class="req">*</span></label>
+        <select class="form-select <%= errors.designation_id ? 'is-invalid' : '' %>" id="designation_id" name="designation_id" data-selected="<%= values.designation_id || '' %>" required>
+          <option value="">Select a department first</option>
+        </select>
+        <% if (errors.designation_id) { %><div class="invalid-feedback"><%= errors.designation_id %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="joining_date">Joining date <span class="req">*</span></label>
+        <input class="form-control <%= errors.joining_date ? 'is-invalid' : '' %>" id="joining_date" name="joining_date" type="date" value="<%= values.joining_date || '' %>" required>
+        <% if (errors.joining_date) { %><div class="invalid-feedback"><%= errors.joining_date %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="salary">Salary <span class="req">*</span></label>
+        <input class="form-control <%= errors.salary ? 'is-invalid' : '' %>" id="salary" name="salary" type="number" min="0" step="0.01" value="<%= values.salary === undefined || values.salary === null ? '' : values.salary %>" required>
+        <% if (errors.salary) { %><div class="invalid-feedback"><%= errors.salary %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="employment_status">Employment status <span class="req">*</span></label>
+        <select class="form-select <%= errors.employment_status ? 'is-invalid' : '' %>" id="employment_status" name="employment_status" required>
+          <option value="Active" <%= values.employment_status !== 'Inactive' ? 'selected' : '' %>>Active</option>
+          <option value="Inactive" <%= values.employment_status === 'Inactive' ? 'selected' : '' %>>Inactive</option>
+        </select>
+        <% if (errors.employment_status) { %><div class="invalid-feedback"><%= errors.employment_status %></div><% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Profile picture</h2></header>
+    <div class="panel-body profile-upload">
+      <img id="image-preview" class="avatar avatar-lg" src="<%= employee && employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="">
+      <div>
+        <label class="form-label" for="profile_image">JPG, PNG, or WEBP, up to 2 MB</label>
+        <input class="form-control" id="profile_image" name="profile_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        <% if (mode === 'edit') { %><div class="form-text">Leave this empty to keep the current picture.</div><% } %>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-buttons">
+    <button class="btn btn-primary" type="submit"><%= mode === 'create' ? 'Save employee' : 'Save changes' %></button>
+    <a class="btn btn-outline-secondary" href="<%= mode === 'create' ? '/admin/employees' : '/admin/employees/' + employee.id %>">Cancel</a>
+  </div>
+</form>
+<%- include('../layouts/admin-end') %>

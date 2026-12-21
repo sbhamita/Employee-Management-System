@@ -1,0 +1,23 @@
+<div class="calendar-grid" aria-label="Leave calendar">
+  <% weekdays.forEach((day) => { %>
+    <div class="calendar-weekday"><%= day %></div>
+  <% }) %>
+  <% cells.forEach((cell) => { %>
+    <% if (!cell.inMonth) { %>
+      <div class="calendar-day is-outside"></div>
+    <% } else { %>
+      <div class="calendar-day <%= cell.leaves.length ? 'day-leave' : '' %>">
+        <strong><%= cell.day %></strong>
+        <ul class="calendar-counts">
+          <% cell.leaves.forEach((leave) => { %>
+            <li>
+              <a href="/admin/leaves/<%= leave.id %>">
+                <span class="badge <%= leaveTypeBadge(leave.leave_type) %>"><%= leave.first_name %> · <%= leave.leave_type %></span>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+  <% }) %>
+</div>

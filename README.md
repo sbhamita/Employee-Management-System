@@ -1,0 +1,287 @@
+# Employee Management System
+
+Admin application for managing employees, departments, designations, attendance, and leave. Pages are server-rendered with EJS. Records are stored in MySQL. The same operations are available through a versioned REST API.
+
+## Project overview
+
+The system gives an administrator one place to keep people records, organization structure, daily attendance, and leave. Dashboard totals, charts, and reports are read from MySQL.
+
+### Main features
+
+- Admin login, logout, session protection, and role checks
+- Dashboard statistics, charts, recent employees, and recent leave requests
+- Employee create, view, edit, delete, search, filter, pagination, and profile images
+- Department and designation management with blocked unsafe deletes
+- Attendance marking, history, calendar, reports, and CSV export
+- Leave applications, approval and rejection, balances, calendar, reports, and CSV export
+- REST API at `/api/v1`, plus a compatibility prefix at `/api`
+- Automated tests, Postman collection, schema, seed data, and deployment notes
+
+### Technology stack
+
+| Area | Choice |
+| --- | --- |
+| Runtime | Node.js 18+ |
+| Server | Express.js |
+| Views | EJS, Bootstrap 5, Bootstrap Icons, Chart.js |
+| Database | MySQL 8 with mysql2 |
+| Auth | bcrypt, express-session, express-mysql-session |
+| Validation and uploads | express-validator, Multer |
+| Security and logging | Helmet, express-rate-limit, pino |
+
+## Installation
+
+### Prerequisites
+
+1. Node.js 18 or newer
+2. MySQL 8. Local Windows development in this project uses XAMPP on port `3306`
+3. npm
+
+XAMPP is a local development convenience. Production should use a dedicated MySQL server. See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
+
+### Node.js setup
+
+Install Node.js, then confirm:
+
+```bash
+node -v
+npm -v
+```
+
+### MySQL setup
+
+Start MySQL. On this Windows development machine, start MySQL from the XAMPP Control Panel. phpMyAdmin is available at [http://localhost/phpmyadmin](http://localhost/phpmyadmin) when Apache is also running.
+
+### Dependency installation
+
+```bash
+npm install
+```
+
+`npm audit` currently reports 2 moderate advisories in `minimatch`, which Nodemon uses during development. Do not run `npm audit fix --force` for that notice. The suggested fix downgrades Nodemon.
+
+### Environment configuration
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `SESSION_SECRET` to a long random string. Do not commit `.env`.
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | HTTP port. Default `3000`. |
+| `NODE_ENV` | `development` or `production` |
+| `SESSION_SECRET` | Signs the session cookie. Required and at least 32 characters in production. |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection |
+| `APP_URL` | Public application URL |
+
+The full list is in `.env.example`.
+
+## Database
+
+### Database creation and schema import
+
+Import `database/schema.sql`. That file creates `employee_management` and the application tables. Re-importing it drops those tables.
+
+```powershell
+$schema = (Resolve-Path database\schema.sql).Path.Replace('\', '/')
+& 'C:\xampp\mysql\bin\mysql.exe' --protocol=TCP -h 127.0.0.1 -P 3306 -u root -e "source $schema"
+```
+
+### Seed data
+
+Import `database/seed.sql` once after the schema. The seed stores a bcrypt hash for the local development admin. It does not store a production password.
+
+```powershell
+$seed = (Resolve-Path database\seed.sql).Path.Replace('\', '/')
+& 'C:\xampp\mysql\bin\mysql.exe' --protocol=TCP -h 127.0.0.1 -P 3306 -u root -e "source $seed"
+```
+
+Local development sign-in after seed import:
+
+- Email: `admin@ems.local`
+- Password: `Admin@12345`
+
+Change that password before any shared or production use.
+
+If the database was created before later phases, run the files in `database/migrations/` once each, in numeric order. A fresh `schema.sql` import already includes those changes.
+
+### Admin creation
+
+```powershell
+$env:ADMIN_NAME = "Avery Admin"
+$env:ADMIN_EMAIL = "avery@example.com"
+$env:ADMIN_PASSWORD = "choose-a-long-password"
+$env:ADMIN_ROLE = "super_admin"
+npm run admin:create
+```
+
+New passwords must be at least 10 characters and include upper case, lower case, a number, and a symbol. The script does not print the password and does not replace an existing account.
+
+### Backup and restore
+
+See [docs/DATABASE_BACKUP.md](docs/DATABASE_BACKUP.md). Keep dumps out of Git.
+
+## Application execution
+
+Development:
+
+```bash
+npm run dev
+```
+
+Production-style start:
+
+```bash
+npm start
+```
+
+Local URL: [http://localhost:3000](http://localhost:3000)
+
+Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
+
+Health check: [http://localhost:3000/health](http://localhost:3000/health)
+
+A successful health response reports `application` and `database` as `up`. It does not return credentials.
+
+## Modules
+
+### Authentication
+
+`GET /admin/login` renders the sign-in page. A valid password creates an `ems.sid` session and opens the dashboard. Logout destroys the session. Protected pages redirect guests to login. `/admin/settings` is limited to `super_admin`.
+
+### Dashboard
+
+`/admin/dashboard` shows total, active, and inactive employees, departments, designations, present today, absent today, and pending leave. Cards link to the matching module. Charts and recent lists come from MySQL.
+
+### Employee management
+
+`/admin/employees` lists, searches, filters, and paginates employees. Admins can add, view, edit, and delete employees, including a JPG, PNG, or WEBP profile picture up to 2 MB.
+
+### Department management
+
+`/admin/departments` manages departments and shows employee and designation counts. A department with linked records cannot be deleted.
+
+### Designation management
+
+`/admin/designations` manages job titles and their department. A designation with assigned employees cannot be deleted or moved to another department.
+
+### Attendance management
+
+`/admin/attendance` shows the daily summary. Admins can mark attendance, edit a row, filter records, open one employee's history, view a calendar, and export CSV reports.
+
+### Leave management
+
+`/admin/leaves` shows request totals. Admins can create an application, approve or reject a pending request, review balances, open history, view the approved-leave calendar, and export CSV reports.
+
+### REST APIs
+
+Use `/api/v1`. Sign in with `POST /api/v1/auth/login` and send the session cookie on later requests. `/api` uses the same controllers and the same session requirement.
+
+Documentation: [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)
+
+## Testing
+
+Start MySQL and the app before the scripts that call the running server.
+
+```bash
+npm test
+npm run test:api
+npm run test:security
+npm run db:test
+npm run api:test
+npm run auth:test
+npm run dashboard:test
+npm run employee:test
+npm run org:test
+npm run attendance:test
+npm run leave:test
+```
+
+`npm test` and `npm run test:api` rebuild `employee_management_test` and do not use the development database. The other scripts call `http://127.0.0.1:3000` and clean up the rows they create.
+
+`npm run auth:test` deliberately triggers the login rate limit. Restart the server afterward if you need to sign in immediately from the same machine.
+
+### Postman
+
+1. Import `postman/Employee_Management_System.postman_collection.json`
+2. Import `postman/Employee_Management_System.postman_environment.json`
+3. Enable cookies
+4. Run Authentication / Login before the other version 1 requests
+
+The older compatibility collection is `postman/employee-management-api.postman_collection.json`.
+
+Latest recorded results are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). The completion checklist is in [docs/QUALITY_CHECKLIST.md](docs/QUALITY_CHECKLIST.md).
+
+## Deployment
+
+Production needs `NODE_ENV=production`, a strong `SESSION_SECRET`, a restricted MySQL user, HTTPS, and the MySQL session store. Do not reuse a local XAMPP root account.
+
+- [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
+- [docs/DATABASE_BACKUP.md](docs/DATABASE_BACKUP.md)
+- [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)
+
+A public host, domain, and certificate still have to be provisioned. This repository does not claim that hosted deployment has been completed.
+
+## Project folder structure
+
+```text
+employee_ms/
+├── config/                 Environment, database pool, and sessions
+├── controllers/            HTTP handlers
+├── models/                 Parameterized SQL
+├── services/               Business rules
+├── routes/                 Admin pages and REST APIs
+├── middleware/             Auth, roles, CSRF, validation, uploads
+├── views/                  EJS pages and shared layout
+├── public/                 CSS, JavaScript, and public images
+├── database/               schema.sql, seed.sql, migrations
+├── scripts/                Admin creation and module checks
+├── tests/                  Version 1 API and security tests
+├── postman/                API collections and environment
+├── docs/                   API, security, deployment, backup, overview
+├── app.js
+├── server.js
+├── .env.example
+└── package.json
+```
+
+## Screenshots
+
+Capture these from the running application:
+
+1. Admin login
+2. Admin dashboard
+3. Employee listing
+4. Employee creation form
+5. Department management
+6. Designation management
+7. Attendance dashboard
+8. Attendance records
+9. Leave management
+10. Leave approval page
+11. Postman API testing
+
+See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for the matching URLs.
+
+## Known limitations
+
+- There is no employee self-service login. An admin records attendance and leave.
+- Development sessions are stored in memory unless `SESSION_STORE=mysql`. A restart signs everyone out.
+- Login rate limiting is in memory for the current process.
+- Firefox was not installed on the verification machine.
+- Git is initialized locally, with no commits and no GitHub remote yet.
+- Hosted production deployment has not been performed.
+
+## Future improvements
+
+- Employee self-service attendance and leave requests
+- Email notices for leave decisions
+- Shared session and rate-limit storage for multiple Node processes
+- Automated browser tests for Chrome, Edge, and Firefox
+- Initialize Git and publish the repository after credentials and ignore rules are confirmed
+
+## License
+
+ISC

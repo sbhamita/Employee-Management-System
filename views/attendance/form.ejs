@@ -1,0 +1,51 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><%= record.employee_code %></p>
+    <h1>Edit attendance</h1>
+  </div>
+</div>
+
+<form method="post" action="/admin/attendance/<%= record.id %>/update" data-loading>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <section class="panel">
+    <header class="panel-head"><h2><%= record.first_name %> <%= record.last_name %> · <%= record.attendance_date %></h2></header>
+    <div class="panel-body form-grid">
+      <div>
+        <label class="form-label" for="employee">Employee</label>
+        <input class="form-control" id="employee" value="<%= record.employee_code %> · <%= record.first_name %> <%= record.last_name %>" readonly>
+      </div>
+      <div>
+        <label class="form-label" for="attendance_date">Attendance date</label>
+        <input class="form-control" id="attendance_date" value="<%= record.attendance_date %>" readonly>
+        <div class="form-text">The employee and date stay fixed so this row cannot collide with another day.</div>
+      </div>
+      <div>
+        <label class="form-label" for="status">Status <span class="req">*</span></label>
+        <select class="form-select" id="status" name="status" required>
+          <% ['Present', 'Absent', 'Half Day', 'Leave'].forEach((status) => { %>
+            <option value="<%= status %>" <%= values.status === status ? 'selected' : '' %>><%= status %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="check_in">Check-in</label>
+        <input class="form-control" id="check_in" name="check_in" type="time" value="<%= values.check_in || '' %>">
+      </div>
+      <div>
+        <label class="form-label" for="check_out">Check-out</label>
+        <input class="form-control" id="check_out" name="check_out" type="time" value="<%= values.check_out || '' %>">
+        <div class="form-text">Check-out cannot be earlier than check-in. Present and Half Day need a check-in. A check-in after 09:30 is late.</div>
+      </div>
+      <div class="form-span">
+        <label class="form-label" for="remarks">Remarks</label>
+        <textarea class="form-control" id="remarks" name="remarks" rows="3" maxlength="500"><%= values.remarks || '' %></textarea>
+      </div>
+    </div>
+  </section>
+  <div class="form-buttons">
+    <button class="btn btn-primary" type="submit" data-loading-label="Saving…">Save changes</button>
+    <a class="btn btn-outline-secondary" href="/admin/attendance/<%= record.id %>">Cancel</a>
+  </div>
+</form>
+<%- include('../layouts/admin-end') %>

@@ -1,0 +1,13 @@
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/admin.js"></script>
+<% if (typeof includeEmployeeForm !== 'undefined' && includeEmployeeForm) { %>
+  <script src="/js/employee-form.js"></script>
+<% } %>
+<% if (typeof includeAttendanceMark !== 'undefined' && includeAttendanceMark) { %>
+  <script src="/js/attendance-mark.js"></script>
+<% } %>
+<% if (typeof chartsJson !== 'undefined') { %>
+  <script id="dashboard-data" type="application/json"><%- chartsJson %></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/dashboard.js"></script>
+<% } %>

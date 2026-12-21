@@ -1,0 +1,57 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow"><%= employee.employee_code %></p>
+    <h1><%= employee.first_name %> <%= employee.last_name %></h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/employees">Back to list</a>
+    <a class="btn btn-primary" href="/admin/employees/<%= employee.id %>/edit">Edit</a>
+    <a class="btn btn-outline-primary" href="/admin/employees/<%= employee.id %>/attendance">Attendance</a>
+    <a class="btn btn-outline-primary" href="/admin/employees/<%= employee.id %>/leaves">Leave history</a>
+    <form method="post" action="/admin/employees/<%= employee.id %>/delete" data-confirm="Delete <%= employee.first_name %> <%= employee.last_name %>? This does not remove attendance or leave history. Those records must be removed first.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-outline-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<section class="profile-layout">
+  <article class="panel profile-card">
+    <img class="avatar avatar-xl" src="<%= employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="">
+    <h2><%= employee.first_name %> <%= employee.last_name %></h2>
+    <p><%= employee.designation_name %></p>
+    <p><%= employee.department_name %></p>
+    <span class="badge <%= employee.employment_status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= employee.employment_status %></span>
+  </article>
+
+  <div class="detail-stack">
+    <article class="panel">
+      <header class="panel-head"><h2>Personal information</h2></header>
+      <dl class="detail-grid">
+        <div><dt>Employee ID</dt><dd class="font-monospace"><%= employee.employee_code %></dd></div>
+        <div><dt>Gender</dt><dd><%= employee.gender %></dd></div>
+        <div><dt>Date of birth</dt><dd><%= employee.date_of_birth %></dd></div>
+        <div><dt>Address</dt><dd><%= employee.address %></dd></div>
+      </dl>
+    </article>
+    <article class="panel">
+      <header class="panel-head"><h2>Contact information</h2></header>
+      <dl class="detail-grid">
+        <div><dt>Email</dt><dd><%= employee.email %></dd></div>
+        <div><dt>Phone</dt><dd><%= employee.phone %></dd></div>
+      </dl>
+    </article>
+    <article class="panel">
+      <header class="panel-head"><h2>Employment details</h2></header>
+      <dl class="detail-grid">
+        <div><dt>Department</dt><dd><%= employee.department_name %></dd></div>
+        <div><dt>Designation</dt><dd><%= employee.designation_name %></dd></div>
+        <div><dt>Joining date</dt><dd><%= employee.joining_date %></dd></div>
+        <div><dt>Salary</dt><dd><%= Number(employee.salary).toFixed(2) %></dd></div>
+        <div><dt>Status</dt><dd><%= employee.employment_status %></dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

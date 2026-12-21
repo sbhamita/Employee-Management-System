@@ -1,0 +1,115 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Daily register</p>
+    <h1>Mark attendance</h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="/admin/attendance?date=<%= date %>">Back to summary</a>
+</div>
+
+<form class="panel filter-panel" method="get" action="/admin/attendance/mark">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="attendance-date-filter">Attendance date</label>
+      <input class="form-control" id="attendance-date-filter" name="date" type="date" value="<%= date %>" max="<%= today %>">
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit" data-loading-label="Loading…">Load employees</button>
+    </div>
+  </div>
+</form>
+
+<% if (!employees.length) { %>
+  <section class="panel">
+    <div class="panel-body">
+      <p class="mb-0">There are no active employees to mark.</p>
+    </div>
+  </section>
+<% } else { %>
+  <form id="mark-form" method="post" action="/admin/attendance/mark" data-loading data-confirm="Save attendance for the selected employees?">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="attendance_date" value="<%= date %>">
+    <section class="panel">
+      <header class="panel-head">
+        <h2>Active employees · <%= date %></h2>
+        <label class="form-check mb-0">
+          <input class="form-check-input" id="mark-all" type="checkbox">
+          <span class="form-check-label">Select unmarked</span>
+        </label>
+      </header>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Mark</th>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Check-in</th>
+              <th>Check-out</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% employees.forEach((employee) => { %>
+              <% const draft = submitted[employee.id] || {}; %>
+              <tr data-attendance-row>
+                <td>
+                  <% if (employee.attendance_id) { %>
+                    <a href="/admin/attendance/<%= employee.attendance_id %>">Recorded</a>
+                  <% } else { %>
+                    <input data-mark type="checkbox" name="entries[e<%= employee.id %>][mark]" value="1" <%= draft.status ? 'checked' : '' %> aria-label="Mark <%= employee.first_name %> <%= employee.last_name %>">
+                  <% } %>
+                </td>
+                <td>
+                  <strong><%= employee.first_name %> <%= employee.last_name %></strong>
+                  <div class="font-monospace"><%= employee.employee_code %></div>
+                  <div class="chart-caption"><%= employee.designation_name %></div>
+                </td>
+                <td><%= employee.department_name %></td>
+                <td>
+                  <% if (employee.attendance_id) { %>
+                    <span class="badge <%= attendanceBadge(employee.status) %>"><%= employee.status %></span>
+                  <% } else { %>
+                    <select class="form-select" data-status name="entries[e<%= employee.id %>][status]">
+                      <option value="">Select</option>
+                      <% ['Present', 'Absent', 'Half Day', 'Leave'].forEach((status) => { %>
+                        <option value="<%= status %>" <%= draft.status === status ? 'selected' : '' %>><%= status %></option>
+                      <% }) %>
+                    </select>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (employee.attendance_id) { %>
+                    <%= employee.check_in || '—' %>
+                  <% } else { %>
+                    <input class="form-control" data-in type="time" name="entries[e<%= employee.id %>][check_in]" value="<%= draft.check_in || '' %>">
+                  <% } %>
+                </td>
+                <td>
+                  <% if (employee.attendance_id) { %>
+                    <%= employee.check_out || '—' %>
+                  <% } else { %>
+                    <input class="form-control" data-out type="time" name="entries[e<%= employee.id %>][check_out]" value="<%= draft.check_out || '' %>">
+                  <% } %>
+                </td>
+                <td>
+                  <% if (employee.attendance_id) { %>
+                    <span class="cell-clip" title="<%= employee.remarks || '' %>"><%= employee.remarks || '—' %></span>
+                  <% } else { %>
+                    <input class="form-control" name="entries[e<%= employee.id %>][remarks]" maxlength="500" value="<%= draft.remarks || '' %>">
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="form-buttons">
+      <button class="btn btn-primary" type="submit" data-loading-label="Saving…" <%= future ? 'disabled' : '' %>>Save attendance</button>
+      <a class="btn btn-outline-secondary" href="/admin/attendance?date=<%= date %>">Cancel</a>
+    </div>
+  </form>
+<% } %>
+<%- include('../layouts/admin-end') %>

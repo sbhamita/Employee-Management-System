@@ -1,0 +1,88 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow"><%= employee.employee_code %></p>
+    <h1><%= employee.first_name %> <%= employee.last_name %> leave</h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/employees/<%= employee.id %>">Back to profile</a>
+    <a class="btn btn-primary" href="/admin/leaves/create?employee_id=<%= employee.id %>">Apply for leave</a>
+  </div>
+</div>
+
+<section class="stat-grid" aria-label="Leave history summary">
+  <article class="stat-card"><span><small>Applications</small><strong data-stat="applications"><%= counts.applications %></strong></span></article>
+  <article class="stat-card"><span><small>Approved</small><strong data-stat="approved"><%= counts.approved %></strong></span></article>
+  <article class="stat-card"><span><small>Pending</small><strong data-stat="pending"><%= counts.pending %></strong></span></article>
+  <article class="stat-card"><span><small>Rejected</small><strong data-stat="rejected"><%= counts.rejected %></strong></span></article>
+  <article class="stat-card"><span><small>Approved days</small><strong data-stat="approved_days"><%= counts.approvedDays %></strong></span></article>
+</section>
+
+<form class="panel filter-panel" method="get" action="/admin/employees/<%= employee.id %>/leaves">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="leave_type">Leave type</label>
+      <select class="form-select" id="leave_type" name="leave_type">
+        <option value="">All types</option>
+        <% ['Casual Leave', 'Sick Leave', 'Earned Leave', 'Unpaid Leave', 'Other', 'Annual', 'Sick', 'Unpaid'].forEach((type) => { %>
+          <option value="<%= type %>" <%= filters.leave_type === type ? 'selected' : '' %>><%= type %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All statuses</option>
+        <% ['Pending', 'Approved', 'Rejected'].forEach((status) => { %>
+          <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="month">Month</label>
+      <input class="form-control" id="month" name="month" type="number" min="1" max="12" value="<%= filters.month %>">
+    </div>
+    <div>
+      <label class="form-label" for="year">Year</label>
+      <input class="form-control" id="year" name="year" type="number" min="2000" max="2100" value="<%= filters.year %>">
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit" data-loading-label="Loading…">Apply</button>
+    </div>
+  </div>
+</form>
+
+<section class="panel">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Days</th>
+          <th>Status</th>
+          <th>Reason</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!rows.length) { %>
+          <tr><td colspan="7" class="empty-row">No leave requests match these filters.</td></tr>
+        <% } %>
+        <% rows.forEach((row) => { %>
+          <tr>
+            <td><%= row.leave_type %></td>
+            <td><%= row.start_date %></td>
+            <td><%= row.end_date %></td>
+            <td><%= row.total_days %></td>
+            <td><span class="badge <%= leaveStatusBadge(row.status) %>"><%= row.status %></span></td>
+            <td><%= row.reason %></td>
+            <td><a href="/admin/leaves/<%= row.id %>">View</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

@@ -1,0 +1,48 @@
+{
+  "name": "employee_ms",
+  "version": "1.0.0",
+  "description": "Employee Management System with Express, EJS, and MySQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "db:test": "node scripts/test-db.js",
+    "api:test": "node scripts/test-api.js",
+    "admin:create": "node scripts/create-admin.js",
+    "auth:test": "node scripts/test-auth.js",
+    "dashboard:test": "node scripts/test-dashboard.js",
+    "employee:test": "node scripts/test-employee-admin.js",
+    "org:test": "node scripts/test-org-admin.js",
+    "attendance:test": "node scripts/test-attendance-admin.js",
+    "leave:test": "node scripts/test-leave-admin.js",
+    "test:api": "node scripts/prepare-test-db.js && node --test tests/api-v1.test.js tests/security.test.js",
+    "test:security": "node scripts/prepare-test-db.js && node --test tests/security.test.js",
+    "test": "npm run test:api"
+  },
+  "overrides": {
+    "mysql2": "^3.26.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.1",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  }
+}

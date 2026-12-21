@@ -1,0 +1,16 @@
+<% if (meta.total > 0) { %>
+  <div class="panel-foot">
+    <p>Showing <%= (meta.page - 1) * meta.limit + 1 %>–<%= Math.min(meta.page * meta.limit, meta.total) %> of <%= meta.total %></p>
+    <nav aria-label="<%= pagerLabel %>">
+      <ul class="pagination mb-0">
+        <li class="page-item <%= previousHref ? '' : 'disabled' %>">
+          <% if (previousHref) { %><a class="page-link" href="<%= previousHref %>">Previous</a><% } else { %><span class="page-link">Previous</span><% } %>
+        </li>
+        <li class="page-item disabled"><span class="page-link">Page <%= meta.page %> of <%= meta.totalPages %></span></li>
+        <li class="page-item <%= nextHref ? '' : 'disabled' %>">
+          <% if (nextHref) { %><a class="page-link" href="<%= nextHref %>">Next</a><% } else { %><span class="page-link">Next</span><% } %>
+        </li>
+      </ul>
+    </nav>
+  </div>
+<% } %>

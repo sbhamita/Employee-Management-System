@@ -1,0 +1,74 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Month</p>
+    <h1>Leave calendar</h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/leaves/calendar?month=<%= previousKey %><%= departmentId ? '&department_id=' + departmentId : '' %>">Previous month</a>
+    <a class="btn btn-outline-secondary" href="/admin/leaves/calendar?month=<%= nextKey %><%= departmentId ? '&department_id=' + departmentId : '' %>">Next month</a>
+  </div>
+</div>
+
+<form class="panel filter-panel" method="get" action="/admin/leaves/calendar">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="month">Month</label>
+      <input class="form-control" id="month" name="month" type="month" value="<%= month.key %>">
+    </div>
+    <div>
+      <label class="form-label" for="department_id">Department</label>
+      <select class="form-select" id="department_id" name="department_id">
+        <option value="">All departments</option>
+        <% departments.forEach((department) => { %>
+          <option value="<%= department.id %>" <%= String(departmentId) === String(department.id) ? 'selected' : '' %>><%= department.department_name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit" data-loading-label="Loading…">Show</button>
+    </div>
+  </div>
+</form>
+
+<section class="panel">
+  <header class="panel-head"><h2>On approved leave today</h2></header>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Type</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!onLeave.length) { %>
+          <tr><td colspan="6" class="empty-row">No employee is on approved leave today.</td></tr>
+        <% } %>
+        <% onLeave.forEach((row) => { %>
+          <tr>
+            <td><%= row.first_name %> <%= row.last_name %></td>
+            <td><%= row.department_name %></td>
+            <td><%= row.leave_type %></td>
+            <td><%= row.start_date %></td>
+            <td><%= row.end_date %></td>
+            <td><span class="badge <%= leaveStatusBadge(row.status) %>"><%= row.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2><%= label %></h2></header>
+  <div class="panel-body">
+    <p class="chart-caption">Only approved leave is shown. Casual leave is blue, sick leave is red, earned leave is green, unpaid leave is grey, and other leave is teal.</p>
+    <%- include('../partials/leave-calendar-grid') %>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

@@ -1,0 +1,42 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow"><%= mode === 'create' ? 'New department' : 'Edit department' %></p>
+    <h1><%= mode === 'create' ? 'Add department' : 'Edit department' %></h1>
+  </div>
+</div>
+
+<form method="post" action="<%= mode === 'create' ? '/admin/departments' : '/admin/departments/' + department.id + '/update' %>" data-loading>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="panel">
+    <header class="panel-head"><h2>Department information</h2></header>
+    <div class="panel-body form-grid">
+      <div>
+        <label class="form-label" for="department_name">Department name <span class="req">*</span></label>
+        <input class="form-control <%= errors.department_name ? 'is-invalid' : '' %>" id="department_name" name="department_name" value="<%= values.department_name || '' %>" required maxlength="100">
+        <% if (errors.department_name) { %><div class="invalid-feedback"><%= errors.department_name %></div><% } %>
+      </div>
+      <div>
+        <label class="form-label" for="status">Status <span class="req">*</span></label>
+        <select class="form-select <%= errors.status ? 'is-invalid' : '' %>" id="status" name="status" required>
+          <option value="Active" <%= values.status !== 'Inactive' ? 'selected' : '' %>>Active</option>
+          <option value="Inactive" <%= values.status === 'Inactive' ? 'selected' : '' %>>Inactive</option>
+        </select>
+        <% if (errors.status) { %><div class="invalid-feedback"><%= errors.status %></div><% } %>
+        <div class="form-text">Inactive departments stay in the directory. Employee forms can still show them.</div>
+      </div>
+      <div class="form-span">
+        <label class="form-label" for="description">Description</label>
+        <textarea class="form-control <%= errors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="4" maxlength="2000"><%= values.description || '' %></textarea>
+        <% if (errors.description) { %><div class="invalid-feedback"><%= errors.description %></div><% } %>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-buttons">
+    <button class="btn btn-primary" type="submit" data-loading-label="Saving…"><%= mode === 'create' ? 'Save department' : 'Save changes' %></button>
+    <a class="btn btn-outline-secondary" href="<%= mode === 'create' ? '/admin/departments' : '/admin/departments/' + department.id %>">Cancel</a>
+  </div>
+</form>
+<%- include('../layouts/admin-end') %>

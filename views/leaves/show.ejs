@@ -1,0 +1,55 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Request <%= record.id %></p>
+    <h1><%= record.first_name %> <%= record.last_name %></h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="/admin/leaves/requests">Back to requests</a>
+</div>
+
+<section class="panel">
+  <div class="panel-body detail-grid">
+    <p><strong>Employee</strong><br><a href="/admin/employees/<%= record.employee_id %>"><%= record.first_name %> <%= record.last_name %></a><br><span class="font-monospace"><%= record.employee_code %></span></p>
+    <p><strong>Department</strong><br><%= record.department_name %></p>
+    <p><strong>Designation</strong><br><%= record.designation_name %></p>
+    <p><strong>Leave type</strong><br><span class="badge <%= leaveTypeBadge(record.leave_type) %>"><%= record.leave_type %></span></p>
+    <p><strong>Start date</strong><br><%= record.start_date %></p>
+    <p><strong>End date</strong><br><%= record.end_date %></p>
+    <p><strong>Total days</strong><br><%= record.total_days %></p>
+    <p><strong>Applied</strong><br><%= formatDate(record.created_at) %></p>
+    <p><strong>Status</strong><br><span class="badge <%= leaveStatusBadge(record.status) %>"><%= record.status %></span></p>
+    <p><strong>Reason</strong><br><%= record.reason %></p>
+    <p><strong>Supporting document</strong><br>
+      <% if (record.document_path) { %>
+        <a href="/admin/leaves/<%= record.id %>/document">Download document</a>
+      <% } else { %>
+        None
+      <% } %>
+    </p>
+    <p><strong>Reviewed by</strong><br><%= record.reviewer_name || '—' %></p>
+    <p><strong>Reviewed at</strong><br><%= record.reviewed_at ? formatDate(record.reviewed_at) : '—' %></p>
+    <p><strong>Admin remarks</strong><br><%= record.admin_remarks || '—' %></p>
+  </div>
+</section>
+
+<% if (record.status === 'Pending') { %>
+  <section class="panel">
+    <header class="panel-head"><h2>Review</h2></header>
+    <div class="panel-body form-grid">
+      <form method="post" action="/admin/leaves/<%= record.id %>/approve" data-confirm="Approve this leave request?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label class="form-label" for="approve_remarks">Approval remarks</label>
+        <textarea class="form-control" id="approve_remarks" name="admin_remarks" rows="2" maxlength="500"></textarea>
+        <div class="form-text">Optional.</div>
+        <button class="btn btn-success mt-2" type="submit">Approve</button>
+      </form>
+      <form method="post" action="/admin/leaves/<%= record.id %>/reject" data-confirm="Reject this leave request?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label class="form-label" for="reject_remarks">Rejection reason</label>
+        <textarea class="form-control" id="reject_remarks" name="admin_remarks" rows="2" maxlength="500" required></textarea>
+        <button class="btn btn-outline-danger mt-2" type="submit">Reject</button>
+      </form>
+    </div>
+  </section>
+<% } %>
+<%- include('../layouts/admin-end') %>

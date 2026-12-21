@@ -1,0 +1,68 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Leave</p>
+    <h1>Leave management</h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-primary" href="/admin/leaves/create">Apply for leave</a>
+    <a class="btn btn-outline-secondary" href="/admin/leaves/requests">Requests</a>
+    <a class="btn btn-outline-secondary" href="/admin/leaves/balances">Balances</a>
+    <a class="btn btn-outline-secondary" href="/admin/leaves/calendar">Calendar</a>
+    <a class="btn btn-outline-secondary" href="/admin/leaves/reports">Reports</a>
+  </div>
+</div>
+
+<section class="stat-grid" aria-label="Leave summary">
+  <article class="stat-card"><span><small>Total requests</small><strong data-stat="total"><%= total %></strong></span></article>
+  <article class="stat-card"><span><small>Pending</small><strong data-stat="pending"><%= pending %></strong></span></article>
+  <article class="stat-card"><span><small>Approved</small><strong data-stat="approved"><%= approved %></strong></span></article>
+  <article class="stat-card"><span><small>Rejected</small><strong data-stat="rejected"><%= rejected %></strong></span></article>
+  <article class="stat-card"><span><small>On leave today</small><strong data-stat="on_leave"><%= onLeave %></strong></span></article>
+  <article class="stat-card"><span><small>Approved days</small><strong data-stat="approved_days"><%= approvedDays %></strong></span></article>
+</section>
+<p class="chart-caption">On leave today counts employees with an approved request covering <%= today %>. Approved days add the stored duration of approved requests.</p>
+
+<section class="panel">
+  <header class="panel-head">
+    <h2>Recent leave requests</h2>
+  </header>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Code</th>
+          <th>Department</th>
+          <th>Type</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Days</th>
+          <th>Applied</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!recent.length) { %>
+          <tr><td colspan="10" class="empty-row">No leave requests yet.</td></tr>
+        <% } %>
+        <% recent.forEach((row) => { %>
+          <tr>
+            <td><%= row.first_name %> <%= row.last_name %></td>
+            <td class="font-monospace"><%= row.employee_code %></td>
+            <td><%= row.department_name %></td>
+            <td><span class="badge <%= leaveTypeBadge(row.leave_type) %>"><%= row.leave_type %></span></td>
+            <td><%= row.start_date %></td>
+            <td><%= row.end_date %></td>
+            <td><%= row.total_days %></td>
+            <td><%= formatDate(row.created_at) %></td>
+            <td><span class="badge <%= leaveStatusBadge(row.status) %>"><%= row.status %></span></td>
+            <td><a href="/admin/leaves/<%= row.id %>">View</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>

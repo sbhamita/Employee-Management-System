@@ -1,0 +1,26 @@
+<header class="admin-navbar">
+  <button class="btn btn-outline-secondary btn-sm" id="sidebar-toggle" type="button" aria-controls="adminSidebar" aria-label="Toggle menu">
+    <i class="bi bi-list" aria-hidden="true"></i>
+  </button>
+  <a class="navbar-brand-text" href="/admin/dashboard">Employee Management System</a>
+  <div class="dropdown ms-auto">
+    <button class="btn btn-light dropdown-toggle profile-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      <span class="profile-avatar" aria-hidden="true"><%= admin && admin.name ? admin.name.slice(0, 1).toUpperCase() : 'A' %></span>
+      <span class="profile-copy">
+        <strong><%= admin ? admin.name : '' %></strong>
+        <small><%= admin ? admin.role : '' %></small>
+      </span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><span class="dropdown-item-text text-secondary small"><%= admin ? admin.email : '' %></span></li>
+      <li><a class="dropdown-item" href="/admin/profile">Profile</a></li>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <form method="post" action="/admin/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="dropdown-item" type="submit">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</header>

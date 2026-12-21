@@ -1,0 +1,187 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1>Welcome back, <%= admin.name %></h1>
+  </div>
+</div>
+
+<section class="stat-grid" aria-label="Summary">
+  <a class="stat-card" href="/admin/employees">
+    <span class="stat-icon stat-teal"><i class="bi bi-people" aria-hidden="true"></i></span>
+    <span><small>Total employees</small><strong><%= statistics.totalEmployees %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/employees?status=Active">
+    <span class="stat-icon stat-green"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+    <span><small>Active employees</small><strong><%= statistics.activeEmployees %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/employees?status=Inactive">
+    <span class="stat-icon stat-slate"><i class="bi bi-person-dash" aria-hidden="true"></i></span>
+    <span><small>Inactive employees</small><strong><%= statistics.inactiveEmployees %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/departments">
+    <span class="stat-icon stat-blue"><i class="bi bi-building" aria-hidden="true"></i></span>
+    <span><small>Departments</small><strong><%= statistics.totalDepartments %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/designations">
+    <span class="stat-icon stat-amber"><i class="bi bi-bookmark-star" aria-hidden="true"></i></span>
+    <span><small>Designations</small><strong><%= statistics.totalDesignations %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/attendance">
+    <span class="stat-icon stat-green"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+    <span><small>Present today</small><strong><%= statistics.presentToday %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/attendance">
+    <span class="stat-icon stat-rose"><i class="bi bi-person-x" aria-hidden="true"></i></span>
+    <span><small>Absent today</small><strong><%= statistics.absentToday %></strong></span>
+  </a>
+  <a class="stat-card" href="/admin/leaves/requests?status=Pending">
+    <span class="stat-icon stat-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+    <span><small>Pending leave</small><strong><%= statistics.pendingLeaves %></strong></span>
+  </a>
+</section>
+
+<section class="chart-grid">
+  <article class="panel">
+    <header class="panel-head"><h2>Employees by department</h2></header>
+    <div class="chart-box" data-chart="departments">
+      <canvas aria-label="Employees by department"></canvas>
+      <p class="chart-empty d-none">No departments are stored yet.</p>
+    </div>
+  </article>
+  <article class="panel">
+    <header class="panel-head"><h2>Employment status</h2></header>
+    <div class="chart-box" data-chart="status">
+      <canvas aria-label="Active and inactive employees"></canvas>
+      <p class="chart-empty d-none">No employees are stored yet.</p>
+    </div>
+  </article>
+  <article class="panel panel-wide">
+    <header class="panel-head">
+      <h2>Monthly joining</h2>
+      <p class="chart-caption" data-chart-caption="joining"></p>
+    </header>
+    <div class="chart-box chart-box-wide" data-chart="joining">
+      <canvas aria-label="Employees joined by month"></canvas>
+      <p class="chart-empty d-none">No joining dates are stored yet.</p>
+    </div>
+  </article>
+  <article class="panel panel-wide" id="attendance">
+    <header class="panel-head panel-head-split">
+      <div>
+        <h2>Attendance overview</h2>
+        <p class="chart-caption"><%= range.from %> to <%= range.to %></p>
+      </div>
+      <form class="range-form" method="get" action="/admin/dashboard#attendance">
+        <label for="from">From</label>
+        <input class="form-control" id="from" name="from" type="date" value="<%= range.from %>" required>
+        <label for="to">To</label>
+        <input class="form-control" id="to" name="to" type="date" value="<%= range.to %>" required>
+        <button class="btn btn-primary" type="submit">Update</button>
+      </form>
+    </header>
+    <div class="chart-box chart-box-wide" data-chart="attendance">
+      <canvas aria-label="Attendance totals"></canvas>
+      <p class="chart-empty d-none">No attendance rows fall in this date range.</p>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>Recently added employees</h2></header>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Department</th>
+          <th>Designation</th>
+          <th>Joined</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!recentEmployees.length) { %>
+          <tr><td colspan="6" class="empty-row">No employees have been added yet.</td></tr>
+        <% } %>
+        <% recentEmployees.forEach((employee) => { %>
+          <tr>
+            <td class="font-monospace"><%= employee.employee_code %></td>
+            <td><%= employee.first_name %> <%= employee.last_name %></td>
+            <td><%= employee.department_name %></td>
+            <td><%= employee.designation_name %></td>
+            <td><%= employee.joining_date %></td>
+            <td><span class="badge <%= employee.employment_status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= employee.employment_status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="split-grid">
+  <article class="panel">
+    <header class="panel-head"><h2>Recent leave requests</h2></header>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Dates</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!recentLeaves.length) { %>
+            <tr><td colspan="5" class="empty-row">No leave requests yet.</td></tr>
+          <% } %>
+          <% recentLeaves.forEach((leave) => { %>
+            <tr>
+              <td><%= leave.first_name %> <%= leave.last_name %></td>
+              <td><%= leave.leave_type %></td>
+              <td><%= leave.start_date %> – <%= leave.end_date %></td>
+              <td>
+                <span class="badge <%= leave.status === 'Approved' ? 'text-bg-success' : leave.status === 'Rejected' ? 'text-bg-danger' : 'text-bg-warning' %>"><%= leave.status %></span>
+              </td>
+              <td><a href="/admin/leaves/<%= leave.id %>">View</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+  <article class="panel">
+    <header class="panel-head"><h2>Attendance summary</h2></header>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>In</th>
+            <th>Out</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!recentAttendance.length) { %>
+            <tr><td colspan="5" class="empty-row">No attendance has been recorded yet.</td></tr>
+          <% } %>
+          <% recentAttendance.forEach((row) => { %>
+            <tr>
+              <td><%= row.first_name %> <%= row.last_name %></td>
+              <td><%= row.attendance_date %></td>
+              <td><%= row.check_in || '—' %></td>
+              <td><%= row.check_out || '—' %></td>
+              <td><span class="badge <%= row.status === 'Present' ? 'text-bg-success' : row.status === 'Absent' ? 'text-bg-danger' : row.status === 'Half Day' ? 'text-bg-warning' : 'text-bg-info' %>"><%= row.status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+<%- include('../layouts/admin-end') %>

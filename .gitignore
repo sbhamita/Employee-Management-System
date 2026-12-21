@@ -1,0 +1,16 @@
+node_modules/
+.env
+*.log
+logs/*
+!logs/.gitkeep
+npm-debug.log*
+public/uploads/*
+!public/uploads/.gitkeep
+uploads/leaves/*
+!uploads/leaves/.gitkeep
+.DS_Store
+Thumbs.db
+backups/
+*.dump
+.env.*
+!.env.example

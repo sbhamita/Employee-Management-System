@@ -1,0 +1,42 @@
+<%- include('../layouts/auth-layout') %>
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+          <p class="text-uppercase text-secondary fw-semibold small mb-2">Employee Management System</p>
+          <h1 class="h3 mb-4">Admin sign in</h1>
+
+          <% if (notice) { %>
+            <div class="alert alert-success" role="status"><%= notice %></div>
+          <% } %>
+          <% if (error) { %>
+            <div class="alert alert-danger" role="alert"><%= error %></div>
+          <% } %>
+
+          <form method="post" action="/admin/login" id="login-form" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="mb-3">
+              <label class="form-label" for="email">Email address</label>
+              <input class="form-control" id="email" name="email" type="email" autocomplete="username" value="<%= email %>" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-group">
+                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+                <button class="btn btn-outline-secondary" type="button" id="toggle-password" aria-controls="password">Show</button>
+              </div>
+            </div>
+            <div class="form-check mb-4">
+              <input class="form-check-input" id="remember" name="remember" type="checkbox" <%= remembered ? 'checked' : '' %>>
+              <label class="form-check-label" for="remember">Remember this browser for 14 days</label>
+            </div>
+            <button class="btn btn-primary w-100" id="login-button" type="submit">Sign in</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/js/login.js"></script>
+<%- include('../layouts/auth-end') %>

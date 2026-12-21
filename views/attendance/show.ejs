@@ -1,0 +1,40 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow"><%= record.employee_code %> · <%= record.attendance_date %></p>
+    <h1><%= record.first_name %> <%= record.last_name %></h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/attendance/records">Back to records</a>
+    <a class="btn btn-primary" href="/admin/attendance/<%= record.id %>/edit">Edit</a>
+    <a class="btn btn-outline-secondary" href="/admin/employees/<%= record.employee_id %>/attendance">Employee history</a>
+  </div>
+</div>
+
+<section class="profile-layout">
+  <article class="panel profile-card">
+    <h2><%= record.first_name %> <%= record.last_name %></h2>
+    <p class="font-monospace"><%= record.employee_code %></p>
+    <p><%= record.designation_name %></p>
+    <p><%= record.department_name %></p>
+    <span class="badge <%= attendanceBadge(record.status) %>"><%= record.status %></span>
+    <% if (record.late) { %><span class="badge text-bg-warning">Late</span><% } %>
+  </article>
+  <div class="detail-stack">
+    <article class="panel">
+      <header class="panel-head"><h2>Attendance details</h2></header>
+      <dl class="detail-grid">
+        <div><dt>Record ID</dt><dd class="font-monospace"><%= record.id %></dd></div>
+        <div><dt>Date</dt><dd><%= record.attendance_date %></dd></div>
+        <div><dt>Check-in</dt><dd><%= record.check_in || '—' %></dd></div>
+        <div><dt>Check-out</dt><dd><%= record.check_out || '—' %></dd></div>
+        <div><dt>Status</dt><dd><%= record.status %></dd></div>
+        <div><dt>Late arrival</dt><dd><%= record.late ? 'Yes, after 09:30' : 'No' %></dd></div>
+        <div class="form-span"><dt>Remarks</dt><dd><%= record.remarks || 'No remarks have been added.' %></dd></div>
+        <div><dt>Created</dt><dd><%= formatDate(record.created_at) %></dd></div>
+        <div><dt>Updated</dt><dd><%= formatDate(record.updated_at) %></dd></div>
+      </dl>
+    </article>
+  </div>
+</section>
+<%- include('../layouts/admin-end') %>
