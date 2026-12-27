@@ -64,6 +64,11 @@ const adminCreateRules = [
   body('reason').trim().isLength({ min: 1, max: 500 }).withMessage('Reason is required and must be 500 characters or fewer.')
 ];
 
+const adminUpdateRules = [
+  ...idParam,
+  ...adminCreateRules
+];
+
 const adminListRules = [
   ...paginationRules(['start_date', 'employee', 'status', 'leave_type', 'created_at']),
   query('search').optional().trim().isLength({ max: 100 }).withMessage('Search text must be 100 characters or fewer'),
@@ -91,6 +96,7 @@ module.exports = {
   statusRules,
   idRules: idParam,
   adminCreateRules,
+  adminUpdateRules,
   adminListRules,
   approveRules,
   rejectRules

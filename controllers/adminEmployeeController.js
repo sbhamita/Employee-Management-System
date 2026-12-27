@@ -5,6 +5,7 @@ const designationService = require('../services/designationService');
 const employeeService = require('../services/employeeService');
 const { peekNextEmployeeCode } = require('../utils/generateEmployeeId');
 const { removeStored } = require('../utils/profileImage');
+const { wantsJson, jsonError, jsonOk, jsonMissing } = require('../utils/modalResponse');
 
 function fieldErrors(result) {
   const errors = {};
@@ -48,6 +49,20 @@ function listHref(filters, overrides = {}) {
 
   const text = params.toString();
   return text ? `/admin/employees?${text}` : '/admin/employees';
+}
+
+function safeReturn(value, fallback) {
+  if (typeof value !== 'string') {
+    return fallback;
+  }
+
+  const allowed = value === '/admin/employees' || value.startsWith('/admin/employees?');
+
+  if (!allowed || value.includes('://') || value.includes('\\') || value.includes('\n') || value.includes('//')) {
+    return fallback;
+  }
+
+  return value;
 }
 
 async function formOptions() {
@@ -103,6 +118,10 @@ const index = asyncHandler(async (req, res) => {
     pageError: result.isEmpty() ? '' : result.array()[0].msg,
     departments: options.departments,
     designations: options.designations,
+    nextCode: await peekNextEmployeeCode(),
+    listHref: listHref(filters),
+    includeEmployeeForm: true,
+    includeEmployeeModals: true,
     previousHref: listed.meta.page > 1 ? listHref(filters, { page: listed.meta.page - 1 }) : '',
     nextHref: listed.meta.page < listed.meta.totalPages ? listHref(filters, { page: listed.meta.page + 1 }) : '',
     sortHrefs: {
@@ -130,6 +149,10 @@ const create = asyncHandler(async (req, res) => {
       removeStored(req.storedProfileImage);
     }
 
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, pageError: req.fileError || '', values: req.body });
+    }
+
     await renderForm(res, {
       mode: 'create',
       title: 'Add employee',
@@ -144,7 +167,11 @@ const create = asyncHandler(async (req, res) => {
     const employee = await employeeService.create(req.body, {
       profileImage: req.storedProfileImage
     });
-    redirectWithFlash(req, res, 'success', `${employee.first_name} ${employee.last_name} was added.`, `/admin/employees/${employee.id}`);
+    const message = `${employee.first_name} ${employee.last_name} was added.`;
+    if (wantsJson(req)) {
+      return jsonOk(req, res, { message, redirect: safeReturn(req.body.return_to, '/admin/employees'), record: employee });
+    }
+    redirectWithFlash(req, res, 'success', message, `/admin/employees/${employee.id}`);
   } catch (error) {
     if (req.storedProfileImage) {
       removeStored(req.storedProfileImage);
@@ -152,6 +179,10 @@ const create = asyncHandler(async (req, res) => {
 
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     await renderForm(res, {
@@ -165,12 +196,18 @@ const create = asyncHandler(async (req, res) => {
 
 const show = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That employee record does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const employee = await employeeService.getById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record: employee });
+    }
     res.locals.activeNav = 'employees';
     res.render('employees/show', {
       title: `${employee.first_name} ${employee.last_name}`,
@@ -178,6 +215,9 @@ const show = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That employee record does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -188,12 +228,18 @@ const show = asyncHandler(async (req, res) => {
 
 const editPage = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That employee record does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const employee = await employeeService.getById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record: employee });
+    }
     await renderForm(res, {
       mode: 'edit',
       title: `Edit ${employee.first_name} ${employee.last_name}`,
@@ -219,6 +265,10 @@ const update = asyncHandler(async (req, res) => {
       removeStored(req.storedProfileImage);
     }
 
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That employee record does not exist.');
+    }
+
     renderMissing(res);
     return;
   }
@@ -233,6 +283,9 @@ const update = asyncHandler(async (req, res) => {
     }
 
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That employee record does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -245,6 +298,10 @@ const update = asyncHandler(async (req, res) => {
   if (!result.isEmpty() || req.fileError) {
     if (req.storedProfileImage) {
       removeStored(req.storedProfileImage);
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, pageError: req.fileError || '', values: req.body });
     }
 
     await renderForm(res, {
@@ -267,6 +324,14 @@ const update = asyncHandler(async (req, res) => {
       removeStored(current.profile_image);
     }
 
+    if (wantsJson(req)) {
+      return jsonOk(req, res, {
+        message: 'Employee details were saved.',
+        redirect: safeReturn(req.body.return_to, '/admin/employees'),
+        record: employee
+      });
+    }
+
     redirectWithFlash(req, res, 'success', 'Employee details were saved.', `/admin/employees/${employee.id}`);
   } catch (error) {
     if (req.storedProfileImage) {
@@ -275,6 +340,10 @@ const update = asyncHandler(async (req, res) => {
 
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     await renderForm(res, {
@@ -315,7 +384,13 @@ const remove = asyncHandler(async (req, res) => {
       throw error;
     }
 
-    redirectWithFlash(req, res, 'error', error.message, `/admin/employees/${current.id}`);
+    redirectWithFlash(
+      req,
+      res,
+      'error',
+      error.message,
+      req.body.from_modal === '1' ? safeReturn(req.body.return_to, '/admin/employees') : `/admin/employees/${current.id}`
+    );
   }
 });
 

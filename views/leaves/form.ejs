@@ -7,38 +7,43 @@
   <a class="btn btn-outline-secondary" href="/admin/leaves">Back to leave</a>
 </div>
 
-<form class="panel" method="post" action="/admin/leaves" enctype="multipart/form-data" data-loading>
+<form class="panel page-form" method="post" action="/admin/leaves" enctype="multipart/form-data" data-loading>
   <div class="panel-body form-grid">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div>
-      <label class="form-label" for="employee_id">Employee</label>
-      <select class="form-select" id="employee_id" name="employee_id" required>
+      <label class="form-label" for="employee_id">Employee <span class="req">*</span></label>
+      <select class="form-select <%= errors.employee_id ? 'is-invalid' : '' %>" id="employee_id" name="employee_id" required>
         <option value="">Choose an employee</option>
         <% employees.forEach((employee) => { %>
           <option value="<%= employee.id %>" <%= String(values.employee_id) === String(employee.id) ? 'selected' : '' %>><%= employee.employee_code %> · <%= employee.first_name %> <%= employee.last_name %></option>
         <% }) %>
       </select>
+      <% if (errors.employee_id) { %><div class="invalid-feedback"><%= errors.employee_id %></div><% } %>
     </div>
     <div>
-      <label class="form-label" for="leave_type">Leave type</label>
-      <select class="form-select" id="leave_type" name="leave_type" required>
+      <label class="form-label" for="leave_type">Leave type <span class="req">*</span></label>
+      <select class="form-select <%= errors.leave_type ? 'is-invalid' : '' %>" id="leave_type" name="leave_type" required>
         <option value="">Choose a type</option>
         <% leaveTypes.forEach((type) => { %>
           <option value="<%= type %>" <%= values.leave_type === type ? 'selected' : '' %>><%= type %></option>
         <% }) %>
       </select>
+      <% if (errors.leave_type) { %><div class="invalid-feedback"><%= errors.leave_type %></div><% } %>
     </div>
     <div>
-      <label class="form-label" for="start_date">Start date</label>
-      <input class="form-control" id="start_date" name="start_date" type="date" value="<%= values.start_date %>" required>
+      <label class="form-label" for="start_date">Start date <span class="req">*</span></label>
+      <input class="form-control <%= errors.start_date ? 'is-invalid' : '' %>" id="start_date" name="start_date" type="date" value="<%= values.start_date %>" required>
+      <% if (errors.start_date) { %><div class="invalid-feedback"><%= errors.start_date %></div><% } %>
     </div>
     <div>
-      <label class="form-label" for="end_date">End date</label>
-      <input class="form-control" id="end_date" name="end_date" type="date" value="<%= values.end_date %>" required>
+      <label class="form-label" for="end_date">End date <span class="req">*</span></label>
+      <input class="form-control <%= errors.end_date ? 'is-invalid' : '' %>" id="end_date" name="end_date" type="date" value="<%= values.end_date %>" required>
+      <% if (errors.end_date) { %><div class="invalid-feedback"><%= errors.end_date %></div><% } %>
     </div>
     <div>
-      <label class="form-label" for="reason">Reason</label>
-      <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="500" required><%= values.reason %></textarea>
+      <label class="form-label" for="reason">Reason <span class="req">*</span></label>
+      <textarea class="form-control <%= errors.reason ? 'is-invalid' : '' %>" id="reason" name="reason" rows="3" maxlength="500" required><%= values.reason %></textarea>
+      <% if (errors.reason) { %><div class="invalid-feedback"><%= errors.reason %></div><% } %>
     </div>
     <div>
       <label class="form-label" for="document">Supporting document</label>

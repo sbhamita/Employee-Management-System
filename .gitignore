@@ -12,5 +12,8 @@ uploads/leaves/*
 Thumbs.db
 backups/
 *.dump
+test-results/
+playwright-report/
+coverage/
 .env.*
 !.env.example

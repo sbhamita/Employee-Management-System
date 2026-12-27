@@ -2,6 +2,7 @@ const { validationResult } = require('express-validator');
 const asyncHandler = require('../middleware/asyncHandler');
 const departmentService = require('../services/departmentService');
 const designationService = require('../services/designationService');
+const { wantsJson, jsonError, jsonOk, jsonMissing } = require('../utils/modalResponse');
 
 function fieldErrors(result) {
   const errors = {};
@@ -102,6 +103,7 @@ const index = asyncHandler(async (req, res) => {
     filters,
     pageError: result.isEmpty() ? '' : result.array()[0].msg,
     listHref: listHref(filters),
+    includeDesignationModals: true,
     previousHref: listed.meta.page > 1 ? listHref(filters, { page: listed.meta.page - 1 }) : '',
     nextHref: listed.meta.page < listed.meta.totalPages ? listHref(filters, { page: listed.meta.page + 1 }) : '',
     sortHrefs: {
@@ -133,6 +135,9 @@ const create = asyncHandler(async (req, res) => {
   const errors = fieldErrors(result);
 
   if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, values: req.body });
+    }
     await renderForm(res, {
       mode: 'create',
       title: 'Add designation',
@@ -144,16 +149,24 @@ const create = asyncHandler(async (req, res) => {
 
   try {
     const designation = await designationService.create(req.body);
+    const message = `${designation.designation_name} was added.`;
+    if (wantsJson(req)) {
+      return jsonOk(req, res, { message, redirect: safeReturn(req.body.return_to, '/admin/designations'), record: designation });
+    }
     redirectWithFlash(
       req,
       res,
       'success',
-      `${designation.designation_name} was added.`,
+      message,
       `/admin/designations/${designation.id}`
     );
   } catch (error) {
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     await renderForm(res, {
@@ -167,18 +180,27 @@ const create = asyncHandler(async (req, res) => {
 
 const show = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That designation does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const details = await designationService.getDetails(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record: details.designation });
+    }
     res.render('designations/show', {
       title: details.designation.designation_name,
       ...details
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That designation does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -189,12 +211,18 @@ const show = asyncHandler(async (req, res) => {
 
 const editPage = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That designation does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const designation = await designationService.getById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record: designation });
+    }
     await renderForm(res, {
       mode: 'edit',
       title: `Edit ${designation.designation_name}`,
@@ -203,6 +231,9 @@ const editPage = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That designation does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -216,6 +247,9 @@ const update = asyncHandler(async (req, res) => {
   const result = validationResult(req);
 
   if (result.array().some((error) => error.path === 'id')) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That designation does not exist.');
+    }
     renderMissing(res);
     return;
   }
@@ -226,6 +260,9 @@ const update = asyncHandler(async (req, res) => {
     current = await designationService.getById(designationId);
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That designation does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -236,6 +273,9 @@ const update = asyncHandler(async (req, res) => {
   const errors = fieldErrors(result);
 
   if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, values: req.body });
+    }
     await renderForm(res, {
       mode: 'edit',
       title: `Edit ${current.designation_name}`,
@@ -248,10 +288,21 @@ const update = asyncHandler(async (req, res) => {
 
   try {
     const designation = await designationService.update(designationId, req.body);
+    if (wantsJson(req)) {
+      return jsonOk(req, res, {
+        message: 'Designation details were saved.',
+        redirect: safeReturn(req.body.return_to, '/admin/designations'),
+        record: designation
+      });
+    }
     redirectWithFlash(req, res, 'success', 'Designation details were saved.', `/admin/designations/${designation.id}`);
   } catch (error) {
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     const departmentLocked = Number(current.employee_count) > 0;

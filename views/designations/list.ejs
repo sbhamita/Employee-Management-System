@@ -10,7 +10,7 @@
     <p class="eyebrow">Organization</p>
     <h1>Designation management</h1>
   </div>
-  <a class="btn btn-primary" href="/admin/designations/create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add designation</a>
+  <button class="btn btn-primary" type="button" data-designation-create><i class="bi bi-plus-lg" aria-hidden="true"></i> Add designation</button>
 </div>
 
 <form class="panel filter-panel" method="get" action="/admin/designations">
@@ -78,24 +78,21 @@
           %>
           <tr>
             <td class="font-monospace"><%= designation.id %></td>
-            <td><a href="/admin/designations/<%= designation.id %>"><%= designation.designation_name %></a></td>
-            <td><a href="/admin/departments/<%= designation.department_id %>"><%= designation.department_name %></a></td>
+            <td>
+              <button class="btn btn-link p-0" type="button" data-designation-view="<%= designation.id %>"><%= designation.designation_name %></button>
+            </td>
+            <td><a href="/admin/departments?search=<%= encodeURIComponent(designation.department_name) %>"><%= designation.department_name %></a></td>
             <td><a href="/admin/employees?designation_id=<%= designation.id %>"><%= employees %></a></td>
             <td><%= formatDate(designation.created_at) %></td>
             <td>
-              <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Actions</button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href="/admin/designations/<%= designation.id %>">View</a></li>
-                  <li><a class="dropdown-item" href="/admin/designations/<%= designation.id %>/edit">Edit</a></li>
-                  <li>
-                    <form method="post" action="/admin/designations/<%= designation.id %>/delete" data-confirm="<%= confirmText %>">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <input type="hidden" name="return_to" value="<%= listHref %>">
-                      <button class="dropdown-item text-danger" type="submit">Delete</button>
-                    </form>
-                  </li>
-                </ul>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-designation-view="<%= designation.id %>">View</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-designation-edit="<%= designation.id %>">Edit</button>
+                <form method="post" action="/admin/designations/<%= designation.id %>/delete" data-confirm="<%= confirmText %>">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="return_to" value="<%= listHref %>">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
               </div>
             </td>
           </tr>
@@ -105,4 +102,5 @@
   </div>
   <%- include('../partials/pager', { pagerLabel: 'Designation pages' }) %>
 </section>
+<%- include('../partials/modals/designation') %>
 <%- include('../layouts/admin-end') %>

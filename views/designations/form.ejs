@@ -7,6 +7,7 @@
   </div>
 </div>
 
+<div class="page-form">
 <% if (!departments.length) { %>
   <div class="alert alert-warning" role="status">Add a department before you add a designation. Designations always belong to one department.</div>
 <% } %>
@@ -56,4 +57,5 @@
     <a class="btn btn-outline-secondary" href="<%= mode === 'create' ? '/admin/designations' : '/admin/designations/' + designation.id %>">Cancel</a>
   </div>
 </form>
+</div>
 <%- include('../layouts/admin-end') %>

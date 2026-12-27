@@ -1,6 +1,7 @@
 const { validationResult } = require('express-validator');
 const asyncHandler = require('../middleware/asyncHandler');
 const departmentService = require('../services/departmentService');
+const { wantsJson, jsonError, jsonOk, jsonMissing } = require('../utils/modalResponse');
 
 function fieldErrors(result) {
   const errors = {};
@@ -94,6 +95,7 @@ const index = asyncHandler(async (req, res) => {
     filters,
     pageError: result.isEmpty() ? '' : result.array()[0].msg,
     listHref: listHref(filters),
+    includeDepartmentModals: true,
     previousHref: listed.meta.page > 1 ? listHref(filters, { page: listed.meta.page - 1 }) : '',
     nextHref: listed.meta.page < listed.meta.totalPages ? listHref(filters, { page: listed.meta.page + 1 }) : '',
     sortHrefs: {
@@ -119,6 +121,9 @@ const create = asyncHandler(async (req, res) => {
   const errors = fieldErrors(result);
 
   if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, values: req.body });
+    }
     renderForm(res, {
       mode: 'create',
       title: 'Add department',
@@ -130,16 +135,24 @@ const create = asyncHandler(async (req, res) => {
 
   try {
     const department = await departmentService.create(req.body);
+    const message = `${department.department_name} was added.`;
+    if (wantsJson(req)) {
+      return jsonOk(req, res, { message, redirect: safeReturn(req.body.return_to, '/admin/departments'), record: department });
+    }
     redirectWithFlash(
       req,
       res,
       'success',
-      `${department.department_name} was added.`,
+      message,
       `/admin/departments/${department.id}`
     );
   } catch (error) {
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     renderForm(res, {
@@ -153,18 +166,27 @@ const create = asyncHandler(async (req, res) => {
 
 const show = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That department does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const details = await departmentService.getDetails(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record: details.department });
+    }
     res.render('departments/show', {
       title: details.department.department_name,
       ...details
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That department does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -175,12 +197,18 @@ const show = asyncHandler(async (req, res) => {
 
 const editPage = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That department does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const department = await departmentService.getById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record: department });
+    }
     renderForm(res, {
       mode: 'edit',
       title: `Edit ${department.department_name}`,
@@ -189,6 +217,9 @@ const editPage = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That department does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -202,6 +233,9 @@ const update = asyncHandler(async (req, res) => {
   const result = validationResult(req);
 
   if (result.array().some((error) => error.path === 'id')) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That department does not exist.');
+    }
     renderMissing(res);
     return;
   }
@@ -212,6 +246,9 @@ const update = asyncHandler(async (req, res) => {
     current = await departmentService.getById(departmentId);
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That department does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -222,6 +259,9 @@ const update = asyncHandler(async (req, res) => {
   const errors = fieldErrors(result);
 
   if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, values: req.body });
+    }
     renderForm(res, {
       mode: 'edit',
       title: `Edit ${current.department_name}`,
@@ -234,10 +274,21 @@ const update = asyncHandler(async (req, res) => {
 
   try {
     const department = await departmentService.update(departmentId, req.body);
+    if (wantsJson(req)) {
+      return jsonOk(req, res, {
+        message: 'Department details were saved.',
+        redirect: safeReturn(req.body.return_to, '/admin/departments'),
+        record: department
+      });
+    }
     redirectWithFlash(req, res, 'success', 'Department details were saved.', `/admin/departments/${department.id}`);
   } catch (error) {
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     renderForm(res, {

@@ -2,9 +2,12 @@
   <button class="btn btn-outline-secondary btn-sm" id="sidebar-toggle" type="button" aria-controls="adminSidebar" aria-label="Toggle menu">
     <i class="bi bi-list" aria-hidden="true"></i>
   </button>
-  <a class="navbar-brand-text" href="/admin/dashboard">Employee Management System</a>
+  <div class="navbar-context">
+    <p class="navbar-kicker">Employee Management System</p>
+    <p class="navbar-title"><%= title %></p>
+  </div>
   <div class="dropdown ms-auto">
-    <button class="btn btn-light dropdown-toggle profile-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <button class="btn btn-light dropdown-toggle profile-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
       <span class="profile-avatar" aria-hidden="true"><%= admin && admin.name ? admin.name.slice(0, 1).toUpperCase() : 'A' %></span>
       <span class="profile-copy">
         <strong><%= admin ? admin.name : '' %></strong>

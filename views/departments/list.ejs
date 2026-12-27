@@ -10,7 +10,7 @@
     <p class="eyebrow">Organization</p>
     <h1>Department management</h1>
   </div>
-  <a class="btn btn-primary" href="/admin/departments/create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add department</a>
+  <button class="btn btn-primary" type="button" data-department-create><i class="bi bi-plus-lg" aria-hidden="true"></i> Add department</button>
 </div>
 
 <form class="panel filter-panel" method="get" action="/admin/departments">
@@ -81,26 +81,23 @@
           %>
           <tr>
             <td class="font-monospace"><%= department.id %></td>
-            <td><a href="/admin/departments/<%= department.id %>"><%= department.department_name %></a></td>
+            <td>
+              <button class="btn btn-link p-0" type="button" data-department-view="<%= department.id %>"><%= department.department_name %></button>
+            </td>
             <td class="cell-clip" title="<%= department.description || '' %>"><%= department.description || '—' %></td>
             <td><a href="/admin/employees?department_id=<%= department.id %>"><%= employees %></a></td>
             <td><a href="/admin/designations?department_id=<%= department.id %>"><%= designations %></a></td>
             <td><%= formatDate(department.created_at) %></td>
             <td><span class="badge <%= department.status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= department.status %></span></td>
             <td>
-              <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Actions</button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href="/admin/departments/<%= department.id %>">View</a></li>
-                  <li><a class="dropdown-item" href="/admin/departments/<%= department.id %>/edit">Edit</a></li>
-                  <li>
-                    <form method="post" action="/admin/departments/<%= department.id %>/delete" data-confirm="<%= confirmText %>">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <input type="hidden" name="return_to" value="<%= listHref %>">
-                      <button class="dropdown-item text-danger" type="submit">Delete</button>
-                    </form>
-                  </li>
-                </ul>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-department-view="<%= department.id %>">View</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-department-edit="<%= department.id %>">Edit</button>
+                <form method="post" action="/admin/departments/<%= department.id %>/delete" data-confirm="<%= confirmText %>">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="return_to" value="<%= listHref %>">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
               </div>
             </td>
           </tr>
@@ -110,4 +107,5 @@
   </div>
   <%- include('../partials/pager', { pagerLabel: 'Department pages' }) %>
 </section>
+<%- include('../partials/modals/department') %>
 <%- include('../layouts/admin-end') %>

@@ -2,7 +2,7 @@ const dataNode = document.querySelector('#dashboard-data');
 
 if (dataNode && window.Chart) {
   const charts = JSON.parse(dataNode.textContent);
-  const colors = ['#0f6e6e', '#1d4e89', '#c44900', '#5c4d7a', '#2a9d8f', '#8d6e63', '#3d5a80'];
+  const colors = ['#2f4acb', '#1d4e89', '#18794e', '#9a6700', '#5c4d7a', '#b42318', '#3d5a80'];
 
   function showEmpty(box) {
     const canvas = box.querySelector('canvas');
@@ -34,7 +34,9 @@ if (dataNode && window.Chart) {
     }
 
     const canvas = box.querySelector('canvas');
-    new window.Chart(canvas, config(chart));
+    const built = config(chart);
+    built.options = Object.assign({ maintainAspectRatio: false, responsive: true }, built.options || {});
+    new window.Chart(canvas, built);
   }
 
   Chart.defaults.font.family = '"Segoe UI", sans-serif';
@@ -52,7 +54,7 @@ if (dataNode && window.Chart) {
     type: 'doughnut',
     data: {
       labels: chart.labels,
-      datasets: [{ data: chart.values, backgroundColor: ['#0f6e6e', '#94a3b8', '#1d4e89'] }]
+      datasets: [{ data: chart.values, backgroundColor: ['#2f4acb', '#94a3b8', '#1d4e89'] }]
     }
   }));
 
@@ -60,7 +62,7 @@ if (dataNode && window.Chart) {
     type: 'bar',
     data: {
       labels: chart.labels,
-      datasets: [{ label: 'Joined', data: chart.values, backgroundColor: '#1d4e89' }]
+      datasets: [{ label: 'Joined', data: chart.values, backgroundColor: '#2f4acb' }]
     },
     options: {
       plugins: { legend: { display: false } },
@@ -75,7 +77,7 @@ if (dataNode && window.Chart) {
       datasets: [{
         label: 'Records',
         data: chart.values,
-        backgroundColor: ['#0f6e6e', '#b42318', '#b7791f']
+        backgroundColor: ['#2f4acb', '#b42318', '#9a6700']
       }]
     },
     options: {

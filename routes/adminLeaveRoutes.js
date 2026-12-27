@@ -7,6 +7,7 @@ const { formatDate } = require('../utils/formatDate');
 const {
   idRules,
   adminCreateRules,
+  adminUpdateRules,
   adminListRules,
   approveRules,
   rejectRules
@@ -37,6 +38,7 @@ router.get('/reports', (req, res, next) => {
   next();
 }, adminLeaveController.reports);
 router.get('/:id/document', idRules, adminLeaveController.document);
+router.post('/:id/update', uploadLeaveDocument, verifyCsrf, adminUpdateRules, adminLeaveController.update);
 router.post('/:id/approve', verifyCsrf, approveRules, adminLeaveController.approve);
 router.post('/:id/reject', verifyCsrf, rejectRules, adminLeaveController.reject);
 router.get('/:id', idRules, adminLeaveController.show);

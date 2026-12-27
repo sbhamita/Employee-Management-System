@@ -1,0 +1,68 @@
+<div class="modal fade" id="designationFormModal" tabindex="-1" aria-labelledby="designationFormTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="designationModalForm" method="post" action="/admin/designations" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="designationFormTitle">Add designation</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-loading" aria-live="polite">Saving designation…</div>
+          <%- include('../form-errors') %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from_modal" value="1">
+          <input type="hidden" name="return_to" value="<%= listHref || '/admin/designations' %>">
+          <input type="hidden" id="desig_department_locked" name="department_id" value="" disabled>
+          <% if (!departments.length) { %>
+            <div class="alert alert-warning" role="status">Add a department before you add a designation.</div>
+          <% } %>
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="desig_designation_name">Designation name <span class="req">*</span></label>
+              <input class="form-control" id="desig_designation_name" name="designation_name" required maxlength="100">
+              <div class="invalid-feedback" data-error-for="designation_name" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="desig_department_id">Department <span class="req">*</span></label>
+              <select class="form-select" id="desig_department_id" name="department_id" required>
+                <option value="">Select a department</option>
+                <% departments.forEach((department) => { %>
+                  <option value="<%= department.id %>"><%= department.department_name %><%= department.status === 'Inactive' ? ' (Inactive)' : '' %></option>
+                <% }) %>
+              </select>
+              <div class="invalid-feedback" data-error-for="department_id" hidden></div>
+              <div class="form-text" id="desig_department_help">The same designation name can exist in another department.</div>
+            </div>
+            <div class="form-span">
+              <label class="form-label" for="desig_description">Description</label>
+              <textarea class="form-control" id="desig_description" name="description" rows="4" maxlength="2000"></textarea>
+              <div class="invalid-feedback" data-error-for="description" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-modal-submit <%= departments.length ? '' : 'disabled' %>>Save designation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="designationViewModal" tabindex="-1" aria-labelledby="designationViewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="designationViewTitle">Designation details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-loading" aria-live="polite">Loading designation…</div>
+        <dl class="detail-modal-grid" id="designationViewDetails"></dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

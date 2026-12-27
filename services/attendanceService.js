@@ -131,13 +131,15 @@ async function update(id, input) {
     const attendanceDate = fields.attendance_date || current.attendance_date;
     const status = fields.status || current.status;
     const checkIn = fields.check_in !== undefined ? fields.check_in : current.check_in;
+    const checkOut = fields.check_out !== undefined ? fields.check_out : current.check_out;
+    const message = timeError(status, checkIn, checkOut);
 
     if (fields.employee_id) {
       await assertEmployee(fields.employee_id, connection);
     }
 
-    if ((status === 'Present' || status === 'Half Day') && !checkIn) {
-      throw new AppError('check_in is required when status is Present or Half Day', 422);
+    if (message) {
+      throw new AppError(message, 422);
     }
 
     if (fields.employee_id || fields.attendance_date) {

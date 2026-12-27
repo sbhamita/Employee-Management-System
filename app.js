@@ -17,6 +17,7 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const healthController = require('./controllers/healthController');
 const { requireUploadSession } = require('./middleware/uploadAccess');
+const noCache = require('./middleware/noCache');
 const { apiRateLimit, adminMutationRateLimit } = require('./middleware/rateLimits');
 const logger = require('./utils/logger');
 
@@ -124,8 +125,9 @@ app.get('/', (req, res) => {
   });
 });
 
-app.use('/api/v1', apiRateLimit, apiV1Routes);
-app.use('/api', apiRateLimit, apiRoutes);
+app.use('/api/v1', noCache, apiRateLimit, apiV1Routes);
+app.use('/api', noCache, apiRateLimit, apiRoutes);
+app.use('/admin', noCache);
 app.use('/admin', adminMutationRateLimit);
 app.use('/admin', adminAuthRoutes);
 app.use('/admin/employees', adminEmployeeRoutes);

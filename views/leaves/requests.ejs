@@ -10,7 +10,7 @@
     <p class="eyebrow">Requests</p>
     <h1>Leave requests</h1>
   </div>
-  <a class="btn btn-primary" href="/admin/leaves/create">Apply for leave</a>
+  <button class="btn btn-primary" type="button" data-leave-create><i class="bi bi-plus-lg" aria-hidden="true"></i> Add leave</button>
 </div>
 
 <form class="panel filter-panel" method="get" action="/admin/leaves/requests">
@@ -108,7 +108,14 @@
             <td><span class="cell-clip" title="<%= row.reason %>"><%= row.reason %></span></td>
             <td><%= formatDate(row.created_at) %></td>
             <td><span class="badge <%= leaveStatusBadge(row.status) %>"><%= row.status %></span></td>
-            <td><a href="/admin/leaves/<%= row.id %>">View</a></td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-leave-view="<%= row.id %>">View</button>
+                <% if (row.status === 'Pending') { %>
+                  <button class="btn btn-sm btn-outline-primary" type="button" data-leave-edit="<%= row.id %>">Edit</button>
+                <% } %>
+              </div>
+            </td>
           </tr>
         <% }) %>
       </tbody>
@@ -116,4 +123,5 @@
   </div>
   <%- include('../partials/pager', { meta, previousHref, nextHref, pagerLabel: 'Leave request pages' }) %>
 </section>
+<%- include('../partials/modals/leave') %>
 <%- include('../layouts/admin-end') %>

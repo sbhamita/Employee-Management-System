@@ -6,7 +6,7 @@
   </div>
 </div>
 
-<form method="post" action="<%= mode === 'create' ? '/admin/departments' : '/admin/departments/' + department.id + '/update' %>" data-loading>
+<form class="page-form" method="post" action="<%= mode === 'create' ? '/admin/departments' : '/admin/departments/' + department.id + '/update' %>" data-loading>
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
   <section class="panel">

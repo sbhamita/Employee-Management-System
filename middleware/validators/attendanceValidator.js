@@ -86,10 +86,44 @@ const adminListRules = [
     .withMessage('The end date must use YYYY-MM-DD')
 ];
 
+const adminUpdateRules = [
+  ...idParam,
+  body('status').isIn(statuses).withMessage('Status must be Present, Absent, Half Day, or Leave'),
+  timeRule('check_in'),
+  timeRule('check_out'),
+  body('remarks')
+    .optional({ nullable: true })
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('Remarks must be 500 characters or fewer'),
+  body('check_in').custom((value, { req }) => {
+    const needsCheckIn = req.body.status === 'Present' || req.body.status === 'Half Day';
+    if (needsCheckIn && !value) {
+      throw new Error('Check-in is required when the status is Present or Half Day');
+    }
+    return true;
+  }),
+  body('check_out').custom((value, { req }) => {
+    if (!value || !req.body.check_in) {
+      return true;
+    }
+
+    const start = req.body.check_in.length === 5 ? `${req.body.check_in}:00` : req.body.check_in;
+    const end = value.length === 5 ? `${value}:00` : value;
+
+    if (end < start) {
+      throw new Error('Check-out cannot be earlier than check-in');
+    }
+
+    return true;
+  })
+];
+
 module.exports = {
   listRules,
   adminListRules,
   createRules: attendanceFields(),
   updateRules: [...idParam, ...attendanceFields({ optional: true })],
+  adminUpdateRules,
   idRules: idParam
 };

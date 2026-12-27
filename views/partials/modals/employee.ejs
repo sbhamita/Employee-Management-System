@@ -1,0 +1,159 @@
+<div class="modal fade" id="employeeFormModal" tabindex="-1" aria-labelledby="employeeFormTitle" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <form class="employee-form" id="employeeModalForm" method="post" action="/admin/employees" enctype="multipart/form-data" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="employeeFormTitle">Add employee</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-loading" aria-live="polite">Saving employee…</div>
+          <%- include('../form-errors') %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from_modal" value="1">
+          <input type="hidden" name="return_to" value="<%= listHref || '/admin/employees' %>">
+
+          <section class="form-section">
+            <h3>Personal information</h3>
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="emp_first_name">First name <span class="req">*</span></label>
+                <input class="form-control" id="emp_first_name" name="first_name" required maxlength="80">
+                <div class="invalid-feedback" data-error-for="first_name" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_last_name">Last name <span class="req">*</span></label>
+                <input class="form-control" id="emp_last_name" name="last_name" required maxlength="80">
+                <div class="invalid-feedback" data-error-for="last_name" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_gender">Gender <span class="req">*</span></label>
+                <select class="form-select" id="emp_gender" name="gender" required>
+                  <option value="">Select</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div class="invalid-feedback" data-error-for="gender" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_date_of_birth">Date of birth <span class="req">*</span></label>
+                <input class="form-control" id="emp_date_of_birth" name="date_of_birth" type="date" required>
+                <div class="invalid-feedback" data-error-for="date_of_birth" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Contact information</h3>
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="emp_email">Email address <span class="req">*</span></label>
+                <input class="form-control" id="emp_email" name="email" type="email" required maxlength="255">
+                <div class="invalid-feedback" data-error-for="email" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_phone">Phone number <span class="req">*</span></label>
+                <input class="form-control" id="emp_phone" name="phone" required maxlength="20">
+                <div class="invalid-feedback" data-error-for="phone" hidden></div>
+              </div>
+              <div class="form-span">
+                <label class="form-label" for="emp_address">Address <span class="req">*</span></label>
+                <input class="form-control" id="emp_address" name="address" required maxlength="255">
+                <div class="invalid-feedback" data-error-for="address" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Employment information</h3>
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="emp_employee_code">Employee ID</label>
+                <input class="form-control" id="emp_employee_code" value="<%= nextCode || '' %>" readonly>
+              </div>
+              <div>
+                <label class="form-label" for="emp_joining_date">Joining date <span class="req">*</span></label>
+                <input class="form-control" id="emp_joining_date" name="joining_date" type="date" required>
+                <div class="invalid-feedback" data-error-for="joining_date" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_department_id">Department <span class="req">*</span></label>
+                <select class="form-select" id="emp_department_id" name="department_id" required>
+                  <option value="">Select a department</option>
+                  <% departments.forEach((department) => { %>
+                    <option value="<%= department.id %>"><%= department.department_name %></option>
+                  <% }) %>
+                </select>
+                <div class="invalid-feedback" data-error-for="department_id" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_designation_id">Designation <span class="req">*</span></label>
+                <select class="form-select" id="emp_designation_id" name="designation_id" data-selected="" required>
+                  <option value="">Select a department first</option>
+                </select>
+                <div class="invalid-feedback" data-error-for="designation_id" hidden></div>
+              </div>
+              <div>
+                <label class="form-label" for="emp_employment_status">Employment status <span class="req">*</span></label>
+                <select class="form-select" id="emp_employment_status" name="employment_status" required>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+                <div class="invalid-feedback" data-error-for="employment_status" hidden></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>Additional information</h3>
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="emp_salary">Salary <span class="req">*</span></label>
+                <input class="form-control" id="emp_salary" name="salary" type="number" min="0" step="0.01" required>
+                <div class="invalid-feedback" data-error-for="salary" hidden></div>
+              </div>
+              <div class="profile-upload">
+                <img id="emp_image_preview" class="avatar avatar-lg" src="/images/default-avatar.svg" alt="Profile picture preview">
+                <div>
+                  <label class="form-label" for="emp_profile_image">Profile image</label>
+                  <input class="form-control" id="emp_profile_image" name="profile_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                  <div class="form-text">JPG, PNG, or WEBP, up to 2 MB. Leave empty on edit to keep the current picture.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-modal-submit>Save employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="employeeViewModal" tabindex="-1" aria-labelledby="employeeViewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="employeeViewTitle">Employee details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-loading" aria-live="polite">Loading employee…</div>
+        <div class="detail-profile">
+          <img id="employeeViewImage" class="avatar avatar-lg" src="/images/default-avatar.svg" alt="">
+          <div>
+            <h3 class="mb-1" id="employeeViewName">Employee</h3>
+            <p class="mb-0 text-muted" id="employeeViewRole"></p>
+          </div>
+        </div>
+        <dl class="detail-modal-grid" id="employeeViewDetails"></dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

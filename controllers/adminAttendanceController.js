@@ -12,6 +12,8 @@ const {
   parseMonth,
   monthKey
 } = require('../utils/attendance');
+const { wantsJson, jsonError, jsonOk, jsonMissing, fieldErrors: modalFieldErrors } = require('../utils/modalResponse');
+const Attendance = require('../models/Attendance');
 
 function redirectWithFlash(req, res, type, message, location) {
   req.session.flash = { type, message };
@@ -203,6 +205,7 @@ const records = asyncHandler(async (req, res) => {
   }
 
   const departments = await departmentOptions();
+  const employees = await Attendance.employeeChoices();
   const sortOrder = (sort) => (filters.sort === sort && filters.order === 'asc' ? 'desc' : 'asc');
 
   res.render('attendance/records', {
@@ -211,6 +214,8 @@ const records = asyncHandler(async (req, res) => {
     meta: listed.meta,
     filters,
     departments,
+    employees,
+    includeAttendanceModals: true,
     pageError,
     listHref: listHref(filters),
     previousHref: listed.meta.page > 1 ? listHref(filters, { page: listed.meta.page - 1 }) : '',
@@ -228,18 +233,27 @@ const records = asyncHandler(async (req, res) => {
 
 const show = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That attendance record does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const record = await attendanceService.getAdminById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record });
+    }
     res.render('attendance/show', {
       title: `Attendance ${record.attendance_date}`,
       record
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That attendance record does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -248,14 +262,54 @@ const show = asyncHandler(async (req, res) => {
   }
 });
 
+const create = asyncHandler(async (req, res) => {
+  const result = validationResult(req);
+  const errors = modalFieldErrors(result);
+
+  if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, pageError: result.array()[0].msg, values: req.body });
+    }
+
+    redirectWithFlash(req, res, 'error', result.array()[0].msg, '/admin/attendance/records');
+    return;
+  }
+
+  try {
+    const created = await attendanceService.create(req.body);
+    const record = await attendanceService.getAdminById(created.id);
+    const message = 'Attendance record was added.';
+    if (wantsJson(req)) {
+      return jsonOk(req, res, { message, redirect: '/admin/attendance/records', record });
+    }
+    redirectWithFlash(req, res, 'success', message, `/admin/attendance/${record.id}`);
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, '/admin/attendance/records');
+  }
+});
+
 const editPage = asyncHandler(async (req, res) => {
   if (!validationResult(req).isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That attendance record does not exist.');
+    }
     renderMissing(res);
     return;
   }
 
   try {
     const record = await attendanceService.getAdminById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record });
+    }
     res.render('attendance/form', {
       title: `Edit attendance ${record.attendance_date}`,
       record,
@@ -265,6 +319,9 @@ const editPage = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That attendance record does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -273,8 +330,25 @@ const editPage = asyncHandler(async (req, res) => {
   }
 });
 
+function fieldErrors(result) {
+  const errors = {};
+
+  result.array().forEach((error) => {
+    if (!errors[error.path]) {
+      errors[error.path] = error.msg;
+    }
+  });
+
+  return errors;
+}
+
 const update = asyncHandler(async (req, res) => {
-  if (!validationResult(req).isEmpty()) {
+  const result = validationResult(req);
+
+  if (result.array().some((error) => error.path === 'id')) {
+    if (wantsJson(req)) {
+      return jsonMissing(res, 'That attendance record does not exist.');
+    }
     renderMissing(res);
     return;
   }
@@ -285,6 +359,9 @@ const update = asyncHandler(async (req, res) => {
     current = await attendanceService.getAdminById(req.params.id);
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That attendance record does not exist.');
+      }
       renderMissing(res);
       return;
     }
@@ -292,12 +369,42 @@ const update = asyncHandler(async (req, res) => {
     throw error;
   }
 
+  if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, {
+        errors: fieldErrors(result),
+        pageError: result.array()[0].msg,
+        values: req.body
+      });
+    }
+
+    res.status(422).render('attendance/form', {
+      title: `Edit attendance ${current.attendance_date}`,
+      record: current,
+      values: { ...current, ...req.body },
+      errors: fieldErrors(result),
+      pageError: result.array()[0].msg
+    });
+    return;
+  }
+
   try {
     const record = await attendanceService.updateAdmin(req.params.id, req.body);
+    if (wantsJson(req)) {
+      return jsonOk(req, res, {
+        message: 'Attendance details were saved.',
+        redirect: '/admin/attendance/records',
+        record
+      });
+    }
     redirectWithFlash(req, res, 'success', 'Attendance details were saved.', `/admin/attendance/${record.id}`);
   } catch (error) {
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values: req.body });
     }
 
     res.status(error.statusCode || 422).render('attendance/form', {
@@ -447,6 +554,7 @@ module.exports = {
   mark,
   records,
   show,
+  create,
   editPage,
   update,
   history,

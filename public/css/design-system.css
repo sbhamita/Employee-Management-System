@@ -1,0 +1,96 @@
+:root {
+  --primary: #2f4acb;
+  --primary-strong: #243aa3;
+  --primary-soft: #e8ecfb;
+  --secondary: #5b6775;
+  --sidebar: #172033;
+  --sidebar-muted: #c5cde0;
+  --page: #f4f6fb;
+  --card: #ffffff;
+  --line: #e2e8f0;
+  --text: #1b2430;
+  --muted: #5b6775;
+  --success: #18794e;
+  --success-soft: #e8f6ee;
+  --warning: #9a6700;
+  --warning-soft: #fff4e5;
+  --danger: #b42318;
+  --danger-soft: #fdecec;
+  --info: #1d4e89;
+  --info-soft: #e8f0fb;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(23, 32, 51, 0.06);
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --sidebar-width: 264px;
+  --navbar-height: 64px;
+  --control-height: 42px;
+  --content-pad: 24px;
+  --form-width: 920px;
+  --font: "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --leading: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  color: var(--text);
+  background: var(--page);
+  font-family: var(--font);
+  font-size: var(--text-md);
+  line-height: var(--leading);
+}
+
+h1, h2, h3 {
+  color: var(--text);
+  font-weight: var(--weight-bold);
+  line-height: 1.25;
+}
+
+a { color: var(--primary); }
+
+.req { color: var(--danger); }
+
+.btn-primary {
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary-strong);
+  --bs-btn-hover-border-color: var(--primary-strong);
+  --bs-btn-active-bg: var(--primary-strong);
+  --bs-btn-active-border-color: var(--primary-strong);
+  --bs-btn-disabled-bg: var(--primary);
+  --bs-btn-disabled-border-color: var(--primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+}
+
+a:focus-visible,
+button:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.page-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,59 @@
+.form-control,
+.form-select {
+  min-height: var(--control-height);
+  border-radius: var(--radius-sm);
+}
+
+.btn { min-height: 38px; border-radius: var(--radius-sm); }
+
+.form-label {
+  margin-bottom: 6px;
+  font-weight: var(--weight-medium);
+}
+
+.filter-panel { margin-bottom: var(--space-3); }
+
+.filter-grid,
+.form-grid {
+  display: grid;
+  gap: 14px;
+  padding: var(--space-3) 18px;
+}
+
+.filter-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.form-grid .form-span { grid-column: 1 / -1; }
+
+.filter-actions { align-self: end; }
+
+.form-buttons { margin-top: var(--space-3); }
+
+.panel > .form-buttons,
+form.panel > .form-buttons {
+  margin-top: 0;
+  padding: 0 18px 18px;
+}
+
+.range-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-1);
+}
+
+.range-form label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.range-form .form-control {
+  width: min(160px, 100%);
+}
+
+.employee-form,
+.page-form {
+  display: grid;
+  gap: var(--space-3);
+}

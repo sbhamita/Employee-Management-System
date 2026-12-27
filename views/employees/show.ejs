@@ -18,7 +18,7 @@
 
 <section class="profile-layout">
   <article class="panel profile-card">
-    <img class="avatar avatar-xl" src="<%= employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="">
+    <img class="avatar avatar-xl" src="<%= employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="<%= employee.first_name %> <%= employee.last_name %>">
     <h2><%= employee.first_name %> <%= employee.last_name %></h2>
     <p><%= employee.designation_name %></p>
     <p><%= employee.department_name %></p>

@@ -25,6 +25,16 @@ function verifyCsrf(req, res, next) {
     return next();
   }
 
+  const accept = String((typeof req.get === 'function' && req.get('Accept')) || '');
+  const requestedWith = typeof req.get === 'function' ? req.get('X-Requested-With') : '';
+  if (accept.includes('application/json') || requestedWith === 'XMLHttpRequest') {
+    return res.status(403).json({
+      ok: false,
+      pageError: 'This form expired or was submitted from another page. Refresh and try again.',
+      errors: {}
+    });
+  }
+
   return res.status(403).render('errors/403', {
     title: 'Forbidden',
     message: 'This form expired or was submitted from another page. Go back and try again.',

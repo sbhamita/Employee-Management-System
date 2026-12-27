@@ -1,4 +1,5 @@
 <%- include('../layouts/admin-layout') %>
+<% errors = typeof errors === 'undefined' ? {} : errors; %>
 <div class="page-heading">
   <div>
     <p class="eyebrow"><%= record.employee_code %></p>
@@ -6,7 +7,7 @@
   </div>
 </div>
 
-<form method="post" action="/admin/attendance/<%= record.id %>/update" data-loading>
+<form class="page-form" method="post" action="/admin/attendance/<%= record.id %>/update" data-loading>
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <section class="panel">
     <header class="panel-head"><h2><%= record.first_name %> <%= record.last_name %> · <%= record.attendance_date %></h2></header>
@@ -22,19 +23,22 @@
       </div>
       <div>
         <label class="form-label" for="status">Status <span class="req">*</span></label>
-        <select class="form-select" id="status" name="status" required>
+        <select class="form-select <%= errors.status ? 'is-invalid' : '' %>" id="status" name="status" required>
           <% ['Present', 'Absent', 'Half Day', 'Leave'].forEach((status) => { %>
             <option value="<%= status %>" <%= values.status === status ? 'selected' : '' %>><%= status %></option>
           <% }) %>
         </select>
+        <% if (errors.status) { %><div class="invalid-feedback"><%= errors.status %></div><% } %>
       </div>
       <div>
         <label class="form-label" for="check_in">Check-in</label>
-        <input class="form-control" id="check_in" name="check_in" type="time" value="<%= values.check_in || '' %>">
+        <input class="form-control <%= errors.check_in ? 'is-invalid' : '' %>" id="check_in" name="check_in" type="time" value="<%= values.check_in || '' %>">
+        <% if (errors.check_in) { %><div class="invalid-feedback"><%= errors.check_in %></div><% } %>
       </div>
       <div>
         <label class="form-label" for="check_out">Check-out</label>
-        <input class="form-control" id="check_out" name="check_out" type="time" value="<%= values.check_out || '' %>">
+        <input class="form-control <%= errors.check_out ? 'is-invalid' : '' %>" id="check_out" name="check_out" type="time" value="<%= values.check_out || '' %>">
+        <% if (errors.check_out) { %><div class="invalid-feedback"><%= errors.check_out %></div><% } %>
         <div class="form-text">Check-out cannot be earlier than check-in. Present and Half Day need a check-in. A check-in after 09:30 is late.</div>
       </div>
       <div class="form-span">

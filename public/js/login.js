@@ -1,3 +1,9 @@
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    window.location.reload();
+  }
+});
+
 const password = document.querySelector('#password');
 const toggle = document.querySelector('#toggle-password');
 const form = document.querySelector('#login-form');

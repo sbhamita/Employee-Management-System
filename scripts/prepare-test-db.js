@@ -11,7 +11,7 @@ function rewrite(sql) {
 }
 
 async function main() {
-  if (TEST_DB === (process.env.DB_NAME || 'employee_management')) {
+  if (TEST_DB === 'employee_management') {
     throw new Error('Refusing to prepare the development database as the test database.');
   }
 

@@ -3,13 +3,26 @@ const { ensureCsrfToken, rotateCsrfToken } = require('../middleware/csrf');
 const authService = require('../services/authService');
 const logger = require('../utils/logger');
 
+function loginNotice(req) {
+  if (req.query.expired === '1') {
+    return 'Your session has expired. Please sign in again.';
+  }
+
+  if (req.query.loggedOut === '1') {
+    return 'You have been signed out.';
+  }
+
+  return '';
+}
+
 function loginPage(req, res) {
   ensureCsrfToken(req, res, () => {
     res.render('auth/login', {
       title: 'Admin login',
       email: '',
       error: '',
-      notice: req.query.loggedOut === '1' ? 'You have been signed out.' : '',
+      notice: loginNotice(req),
+      noticeType: req.query.expired === '1' ? 'warning' : 'success',
       csrfToken: res.locals.csrfToken,
       remembered: false
     });
@@ -74,6 +87,7 @@ function logout(req, res, next) {
 }
 
 module.exports = {
+  loginNotice,
   loginPage,
   login,
   logout

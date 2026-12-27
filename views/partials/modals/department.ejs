@@ -1,0 +1,61 @@
+<div class="modal fade" id="departmentFormModal" tabindex="-1" aria-labelledby="departmentFormTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="departmentModalForm" method="post" action="/admin/departments" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="departmentFormTitle">Add department</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-loading" aria-live="polite">Saving department…</div>
+          <%- include('../form-errors') %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from_modal" value="1">
+          <input type="hidden" name="return_to" value="<%= listHref || '/admin/departments' %>">
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="dept_department_name">Department name <span class="req">*</span></label>
+              <input class="form-control" id="dept_department_name" name="department_name" required maxlength="100">
+              <div class="invalid-feedback" data-error-for="department_name" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="dept_status">Department status <span class="req">*</span></label>
+              <select class="form-select" id="dept_status" name="status" required>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <div class="invalid-feedback" data-error-for="status" hidden></div>
+            </div>
+            <div class="form-span">
+              <label class="form-label" for="dept_description">Description</label>
+              <textarea class="form-control" id="dept_description" name="description" rows="4" maxlength="2000"></textarea>
+              <div class="invalid-feedback" data-error-for="description" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-modal-submit>Save department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="departmentViewModal" tabindex="-1" aria-labelledby="departmentViewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="departmentViewTitle">Department details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-loading" aria-live="polite">Loading department…</div>
+        <dl class="detail-modal-grid" id="departmentViewDetails"></dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<div class="modal fade" id="leaveFormModal" tabindex="-1" aria-labelledby="leaveFormTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="leaveModalForm" method="post" action="/admin/leaves" enctype="multipart/form-data" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="leaveFormTitle">Add leave</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-loading" aria-live="polite">Saving leave request…</div>
+          <%- include('../form-errors') %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from_modal" value="1">
+          <input type="hidden" name="return_to" value="<%= listHref || '/admin/leaves/requests' %>">
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="leave_employee_id">Employee <span class="req">*</span></label>
+              <select class="form-select" id="leave_employee_id" name="employee_id" required>
+                <option value="">Choose an employee</option>
+                <% (options.employees || []).forEach((employee) => { %>
+                  <option value="<%= employee.id %>"><%= employee.employee_code %> · <%= employee.first_name %> <%= employee.last_name %></option>
+                <% }) %>
+              </select>
+              <div class="invalid-feedback" data-error-for="employee_id" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="leave_leave_type">Leave type <span class="req">*</span></label>
+              <select class="form-select" id="leave_leave_type" name="leave_type" required>
+                <option value="">Choose a type</option>
+                <% (options.leaveTypes || []).forEach((type) => { %>
+                  <option value="<%= type %>"><%= type %></option>
+                <% }) %>
+              </select>
+              <div class="invalid-feedback" data-error-for="leave_type" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="leave_start_date">Start date <span class="req">*</span></label>
+              <input class="form-control" id="leave_start_date" name="start_date" type="date" required>
+              <div class="invalid-feedback" data-error-for="start_date" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="leave_end_date">End date <span class="req">*</span></label>
+              <input class="form-control" id="leave_end_date" name="end_date" type="date" required>
+              <div class="invalid-feedback" data-error-for="end_date" hidden></div>
+            </div>
+            <div class="form-span">
+              <label class="form-label" for="leave_reason">Reason <span class="req">*</span></label>
+              <textarea class="form-control" id="leave_reason" name="reason" rows="3" maxlength="500" required></textarea>
+              <div class="invalid-feedback" data-error-for="reason" hidden></div>
+            </div>
+            <div class="form-span">
+              <label class="form-label" for="leave_document">Supporting document</label>
+              <input class="form-control" id="leave_document" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+              <div class="form-text">Optional. PDF, JPG, or PNG, up to 2 MB.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-modal-submit>Submit request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="leaveViewModal" tabindex="-1" aria-labelledby="leaveViewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="leaveViewTitle">Leave details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-loading" aria-live="polite">Loading leave request…</div>
+        <dl class="detail-modal-grid" id="leaveViewDetails"></dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-success" id="leaveViewApprove" hidden>Approve</button>
+        <button type="button" class="btn btn-outline-danger" id="leaveViewReject" hidden>Reject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="leaveReviewModal" tabindex="-1" aria-labelledby="leaveReviewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="leaveReviewForm" method="post" action="" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="leaveReviewTitle">Review leave request</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-loading" aria-live="polite">Saving review…</div>
+          <%- include('../form-errors') %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from_modal" value="1">
+          <input type="hidden" name="return_to" value="<%= listHref || '/admin/leaves/requests' %>">
+          <p id="leaveReviewMessage" class="mb-3"></p>
+          <label class="form-label" for="leave_admin_remarks" id="leaveReviewRemarksLabel">Remarks</label>
+          <textarea class="form-control" id="leave_admin_remarks" name="admin_remarks" rows="3" maxlength="500"></textarea>
+          <div class="invalid-feedback" data-error-for="admin_remarks" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-modal-submit id="leaveReviewSubmit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

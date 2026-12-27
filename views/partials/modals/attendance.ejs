@@ -1,0 +1,84 @@
+<div class="modal fade" id="attendanceFormModal" tabindex="-1" aria-labelledby="attendanceFormTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="attendanceModalForm" method="post" action="/admin/attendance" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="attendanceFormTitle">Add attendance</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-loading" aria-live="polite">Saving attendance…</div>
+          <%- include('../form-errors') %>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="from_modal" value="1">
+          <input type="hidden" name="return_to" value="<%= listHref || '/admin/attendance/records' %>">
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="att_employee_id">Employee <span class="req">*</span></label>
+              <select class="form-select" id="att_employee_id" name="employee_id" required>
+                <option value="">Choose an employee</option>
+                <% employees.forEach((employee) => { %>
+                  <option value="<%= employee.id %>"><%= employee.employee_code %> · <%= employee.first_name %> <%= employee.last_name %></option>
+                <% }) %>
+              </select>
+              <div class="invalid-feedback" data-error-for="employee_id" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="att_attendance_date">Attendance date <span class="req">*</span></label>
+              <input class="form-control" id="att_attendance_date" name="attendance_date" type="date" required>
+              <div class="invalid-feedback" data-error-for="attendance_date" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="att_status">Attendance status <span class="req">*</span></label>
+              <select class="form-select" id="att_status" name="status" required>
+                <option value="Present">Present</option>
+                <option value="Absent">Absent</option>
+                <option value="Half Day">Half Day</option>
+                <option value="Leave">Leave</option>
+              </select>
+              <div class="invalid-feedback" data-error-for="status" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="att_check_in">Check-in time</label>
+              <input class="form-control" id="att_check_in" name="check_in" type="time">
+              <div class="invalid-feedback" data-error-for="check_in" hidden></div>
+            </div>
+            <div>
+              <label class="form-label" for="att_check_out">Check-out time</label>
+              <input class="form-control" id="att_check_out" name="check_out" type="time">
+              <div class="invalid-feedback" data-error-for="check_out" hidden></div>
+              <div class="form-text">Check-out cannot be earlier than check-in. Present and Half Day need a check-in.</div>
+            </div>
+            <div class="form-span">
+              <label class="form-label" for="att_remarks">Remarks</label>
+              <textarea class="form-control" id="att_remarks" name="remarks" rows="3" maxlength="500"></textarea>
+              <div class="invalid-feedback" data-error-for="remarks" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-modal-submit>Save attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="attendanceViewModal" tabindex="-1" aria-labelledby="attendanceViewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="attendanceViewTitle">Attendance details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-loading" aria-live="polite">Loading attendance…</div>
+        <dl class="detail-modal-grid" id="attendanceViewDetails"></dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

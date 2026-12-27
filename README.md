@@ -23,7 +23,7 @@ The system gives an administrator one place to keep people records, organization
 | --- | --- |
 | Runtime | Node.js 18+ |
 | Server | Express.js |
-| Views | EJS, Bootstrap 5, Bootstrap Icons, Chart.js |
+| Views | EJS, Bootstrap 5, Bootstrap Icons, Chart.js, shared CSS design system |
 | Database | MySQL 8 with mysql2 |
 | Auth | bcrypt, express-session, express-mysql-session |
 | Validation and uploads | express-validator, Multer |
@@ -181,13 +181,31 @@ Use `/api/v1`. Sign in with `POST /api/v1/auth/login` and send the session cooki
 
 Documentation: [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md)
 
+## Authentication and browser history
+
+`GET /admin/login` is available only to guests. A valid password regenerates the session id and opens the dashboard. Logout destroys the server session and clears `ems.sid`.
+
+Every `/admin` and API response that can contain signed-in data sends:
+
+```http
+Cache-Control: no-store, no-cache, must-revalidate, private
+Pragma: no-cache
+Expires: 0
+```
+
+Unauthenticated requests to protected pages redirect to `/admin/login`. A leftover session cookie redirects to `/admin/login?expired=1`. Browser Back and Forward never restore access by themselves. The server checks the session on every protected request. A signed-in admin who opens the login page is sent to the dashboard.
+
 ## Testing
 
-Start MySQL and the app before the scripts that call the running server.
+Start MySQL before the automated suites. Playwright starts its own server on port 3001.
 
 ```bash
 npm test
+npm run test:unit
 npm run test:api
+npm run test:coverage
+npx playwright install chromium
+npm run test:e2e
 npm run test:security
 npm run db:test
 npm run api:test
@@ -199,9 +217,13 @@ npm run attendance:test
 npm run leave:test
 ```
 
-`npm test` and `npm run test:api` rebuild `employee_management_test` and do not use the development database. The other scripts call `http://127.0.0.1:3000` and clean up the rows they create.
+`npm test` runs the unit suite and then the HTTP suite. `npm run test:api` rebuilds `employee_management_test` and does not use the development database. The older module scripts call `http://127.0.0.1:3000` and clean up the rows they create.
 
 `npm run auth:test` deliberately triggers the login rate limit. Restart the server afterward if you need to sign in immediately from the same machine.
+
+Latest recorded results are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md). CRUD rules are in [docs/CRUD_VALIDATION_REPORT.md](docs/CRUD_VALIDATION_REPORT.md). UI standards are in [docs/UI_UX_GUIDELINES.md](docs/UI_UX_GUIDELINES.md). The layout redesign is recorded in [docs/UI_UX_REDESIGN_REPORT.md](docs/UI_UX_REDESIGN_REPORT.md). Modal CRUD is recorded in [docs/UI_UX_MODAL_REDESIGN_REPORT.md](docs/UI_UX_MODAL_REDESIGN_REPORT.md).
+
+Admin pages load Bootstrap, Bootstrap Icons, and `/css/admin.css`. That stylesheet imports the shared design system, layout, components, forms, modals, tables, dashboard, auth, and responsive files. Listing pages load `/js/modal-manager.js` and the module script for that page. No extra frontend build step is required. Modal CRUD behavior is recorded in [docs/UI_UX_MODAL_REDESIGN_REPORT.md](docs/UI_UX_MODAL_REDESIGN_REPORT.md).
 
 ### Postman
 
@@ -212,7 +234,7 @@ npm run leave:test
 
 The older compatibility collection is `postman/employee-management-api.postman_collection.json`.
 
-Latest recorded results are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). The completion checklist is in [docs/QUALITY_CHECKLIST.md](docs/QUALITY_CHECKLIST.md).
+The earlier module-script results remain in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). The completion checklist is in [docs/QUALITY_CHECKLIST.md](docs/QUALITY_CHECKLIST.md). The final audit is in [docs/FINAL_APPLICATION_AUDIT.md](docs/FINAL_APPLICATION_AUDIT.md).
 
 ## Deployment
 
@@ -235,7 +257,7 @@ employee_ms/
 ├── routes/                 Admin pages and REST APIs
 ├── middleware/             Auth, roles, CSRF, validation, uploads
 ├── views/                  EJS pages and shared layout
-├── public/                 CSS, JavaScript, and public images
+├── public/                 CSS design system, JavaScript, and public images
 ├── database/               schema.sql, seed.sql, migrations
 ├── scripts/                Admin creation and module checks
 ├── tests/                  Version 1 API and security tests
@@ -271,7 +293,7 @@ See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for the matching URLs.
 - Development sessions are stored in memory unless `SESSION_STORE=mysql`. A restart signs everyone out.
 - Login rate limiting is in memory for the current process.
 - Firefox was not installed on the verification machine.
-- Git is initialized locally, with no commits and no GitHub remote yet.
+- Attendance and leave service coverage is lower than the other services because some report and calendar branches are not executed by the current unit tests.
 - Hosted production deployment has not been performed.
 
 ## Future improvements
@@ -279,8 +301,8 @@ See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for the matching URLs.
 - Employee self-service attendance and leave requests
 - Email notices for leave decisions
 - Shared session and rate-limit storage for multiple Node processes
-- Automated browser tests for Chrome, Edge, and Firefox
-- Initialize Git and publish the repository after credentials and ignore rules are confirmed
+- Broader unit coverage for attendance reports, calendars, and leave review branches
+- Automated browser tests for Edge and Firefox
 
 ## License
 

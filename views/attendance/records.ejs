@@ -10,7 +10,10 @@
     <p class="eyebrow">History</p>
     <h1>Attendance records</h1>
   </div>
-  <a class="btn btn-primary" href="/admin/attendance/mark">Mark attendance</a>
+  <div class="heading-actions">
+    <button class="btn btn-primary" type="button" data-attendance-create><i class="bi bi-plus-lg" aria-hidden="true"></i> Add attendance</button>
+    <a class="btn btn-outline-secondary" href="/admin/attendance/mark">Mark attendance</a>
+  </div>
 </div>
 
 <form class="panel filter-panel" method="get" action="/admin/attendance/records">
@@ -95,7 +98,7 @@
           </tr>
         <% } %>
         <% records.forEach((record) => { %>
-          <tr>
+          <tr data-record-id="<%= record.id %>">
             <td class="font-monospace"><%= record.employee_code %></td>
             <td><a href="/admin/employees/<%= record.employee_id %>/attendance"><%= record.first_name %> <%= record.last_name %></a></td>
             <td><%= record.department_name %></td>
@@ -105,12 +108,9 @@
             <td><span class="badge <%= attendanceBadge(record.status) %>"><%= record.status %></span></td>
             <td class="cell-clip" title="<%= record.remarks || '' %>"><%= record.remarks || '—' %></td>
             <td>
-              <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Actions</button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href="/admin/attendance/<%= record.id %>">View</a></li>
-                  <li><a class="dropdown-item" href="/admin/attendance/<%= record.id %>/edit">Edit</a></li>
-                </ul>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-attendance-view="<%= record.id %>">View</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-attendance-edit="<%= record.id %>">Edit</button>
               </div>
             </td>
           </tr>
@@ -120,4 +120,5 @@
   </div>
   <%- include('../partials/pager', { pagerLabel: 'Attendance pages' }) %>
 </section>
+<%- include('../partials/modals/attendance') %>
 <%- include('../layouts/admin-end') %>

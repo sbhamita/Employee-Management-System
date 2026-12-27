@@ -4,7 +4,7 @@
     <p class="eyebrow">People</p>
     <h1>Employee management</h1>
   </div>
-  <a class="btn btn-primary" href="/admin/employees/create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add employee</a>
+  <button class="btn btn-primary" type="button" data-employee-create><i class="bi bi-plus-lg" aria-hidden="true"></i> Add employee</button>
 </div>
 
 <form class="panel filter-panel" method="get" action="/admin/employees">
@@ -87,8 +87,10 @@
         <% employees.forEach((employee) => { %>
           <tr>
             <td class="font-monospace"><%= employee.employee_code %></td>
-            <td><img class="avatar" src="<%= employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="" loading="lazy"></td>
-            <td><%= employee.first_name %> <%= employee.last_name %></td>
+            <td><img class="avatar" src="<%= employee.profile_image ? '/' + employee.profile_image : '/images/default-avatar.svg' %>" alt="<%= employee.first_name %> <%= employee.last_name %>" loading="lazy"></td>
+            <td>
+              <button class="btn btn-link p-0" type="button" data-employee-view="<%= employee.id %>"><%= employee.first_name %> <%= employee.last_name %></button>
+            </td>
             <td><%= employee.email %></td>
             <td><%= employee.phone %></td>
             <td><%= employee.department_name %></td>
@@ -96,18 +98,15 @@
             <td><%= employee.joining_date %></td>
             <td><span class="badge <%= employee.employment_status === 'Active' ? 'text-bg-success' : 'text-bg-secondary' %>"><%= employee.employment_status %></span></td>
             <td>
-              <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">Actions</button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  <li><a class="dropdown-item" href="/admin/employees/<%= employee.id %>">View</a></li>
-                  <li><a class="dropdown-item" href="/admin/employees/<%= employee.id %>/edit">Edit</a></li>
-                  <li>
-                    <form method="post" action="/admin/employees/<%= employee.id %>/delete" data-confirm="Delete <%= employee.first_name %> <%= employee.last_name %>? Attendance and leave history will block this if it still exists.">
-                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                      <button class="dropdown-item text-danger" type="submit">Delete</button>
-                    </form>
-                  </li>
-                </ul>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-outline-secondary" type="button" data-employee-view="<%= employee.id %>">View</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-employee-edit="<%= employee.id %>">Edit</button>
+                <form method="post" action="/admin/employees/<%= employee.id %>/delete" data-confirm="Delete <%= employee.first_name %> <%= employee.last_name %>? Attendance and leave history will block this if it still exists.">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="from_modal" value="1">
+                  <input type="hidden" name="return_to" value="<%= listHref %>">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
               </div>
             </td>
           </tr>
@@ -115,21 +114,7 @@
       </tbody>
     </table>
   </div>
-  <% if (meta.total > 0) { %>
-    <div class="panel-foot">
-      <p>Showing <%= (meta.page - 1) * meta.limit + 1 %>–<%= Math.min(meta.page * meta.limit, meta.total) %> of <%= meta.total %></p>
-      <nav aria-label="Employee pages">
-        <ul class="pagination mb-0">
-          <li class="page-item <%= previousHref ? '' : 'disabled' %>">
-            <% if (previousHref) { %><a class="page-link" href="<%= previousHref %>">Previous</a><% } else { %><span class="page-link">Previous</span><% } %>
-          </li>
-          <li class="page-item disabled"><span class="page-link">Page <%= meta.page %> of <%= meta.totalPages %></span></li>
-          <li class="page-item <%= nextHref ? '' : 'disabled' %>">
-            <% if (nextHref) { %><a class="page-link" href="<%= nextHref %>">Next</a><% } else { %><span class="page-link">Next</span><% } %>
-          </li>
-        </ul>
-      </nav>
-    </div>
-  <% } %>
+  <%- include('../partials/pager', { pagerLabel: 'Employee pages' }) %>
 </section>
+<%- include('../partials/modals/employee') %>
 <%- include('../layouts/admin-end') %>

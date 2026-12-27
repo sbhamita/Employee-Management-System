@@ -1,0 +1,28 @@
+<%
+  const crumbMap = {
+    dashboard: { href: '/admin/dashboard', label: 'Dashboard' },
+    employees: { href: '/admin/employees', label: 'Employees' },
+    departments: { href: '/admin/departments', label: 'Departments' },
+    designations: { href: '/admin/designations', label: 'Designations' },
+    attendance: { href: '/admin/attendance', label: 'Attendance' },
+    'attendance-reports': { href: '/admin/attendance/reports', label: 'Attendance reports' },
+    leaves: { href: '/admin/leaves', label: 'Leave' },
+    'leave-reports': { href: '/admin/leaves/reports', label: 'Leave reports' },
+    profile: { href: '/admin/profile', label: 'Profile' },
+    settings: { href: '/admin/settings', label: 'Admin management' }
+  };
+  const current = crumbMap[typeof activeNav === 'undefined' ? '' : activeNav];
+%>
+<nav aria-label="Breadcrumb">
+  <ol class="breadcrumbs">
+    <li><a href="/admin/dashboard">Dashboard</a></li>
+    <% if (current && current.href !== '/admin/dashboard') { %>
+      <li aria-hidden="true">/</li>
+      <li><a href="<%= current.href %>"><%= current.label %></a></li>
+    <% } %>
+    <% if (title && title !== 'Dashboard' && (!current || title !== current.label)) { %>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page"><%= title %></li>
+    <% } %>
+  </ol>
+</nav>

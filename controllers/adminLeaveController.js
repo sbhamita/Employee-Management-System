@@ -7,6 +7,8 @@ const departmentService = require('../services/departmentService');
 const { documentDiskPath } = require('../middleware/uploadLeaveDocument');
 const { toCsv, attachmentName } = require('../utils/csv');
 const { statusBadge, typeBadge, todayIso } = require('../utils/leave');
+const { wantsJson, jsonError, jsonOk, jsonMissing } = require('../utils/modalResponse');
+const AppError = require('../utils/AppError');
 
 function redirectWithFlash(req, res, type, message, location) {
   req.session.flash = { type, message };
@@ -25,6 +27,18 @@ function renderMissing(res) {
 function firstError(req) {
   const result = validationResult(req);
   return result.isEmpty() ? '' : result.array()[0].msg;
+}
+
+function fieldErrors(result) {
+  const errors = {};
+
+  result.array().forEach((error) => {
+    if (!errors[error.path]) {
+      errors[error.path] = error.msg;
+    }
+  });
+
+  return errors;
 }
 
 async function departmentOptions() {
@@ -97,6 +111,7 @@ const createPage = asyncHandler(async (req, res) => {
   res.render('leaves/form', {
     title: 'Apply for leave',
     pageError: '',
+    errors: {},
     values: {
       employee_id: req.query.employee_id || '',
       leave_type: '',
@@ -117,12 +132,18 @@ const create = asyncHandler(async (req, res) => {
     end_date: req.body.end_date || '',
     reason: req.body.reason || ''
   };
-  const pageError = req.fileError || firstError(req);
+  const result = validationResult(req);
+  const errors = fieldErrors(result);
+  const pageError = req.fileError || '';
 
-  if (pageError) {
+  if (!result.isEmpty() || pageError) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, pageError: pageError || firstError(req), values });
+    }
     return res.status(422).render('leaves/form', {
       title: 'Apply for leave',
-      pageError,
+      pageError: pageError || firstError(req),
+      errors,
       values,
       ...options
     });
@@ -133,6 +154,13 @@ const create = asyncHandler(async (req, res) => {
       ...req.body,
       document_path: req.storedLeaveDocument || null
     }, { adminTypesOnly: true });
+    if (wantsJson(req)) {
+      return jsonOk(req, res, {
+        message: 'Leave request was submitted.',
+        redirect: '/admin/leaves/requests',
+        record
+      });
+    }
     redirectWithFlash(req, res, 'success', 'Leave request was submitted.', `/admin/leaves/${record.id}`);
   } catch (error) {
     if (req.file) {
@@ -143,9 +171,14 @@ const create = asyncHandler(async (req, res) => {
       throw error;
     }
 
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values });
+    }
+
     res.status(error.statusCode || 422).render('leaves/form', {
       title: 'Apply for leave',
       pageError: error.message,
+      errors: {},
       values,
       ...options
     });
@@ -173,7 +206,8 @@ const requests = asyncHandler(async (req, res) => {
         departments: await departmentOptions(),
         options: await leaveService.formOptions(),
         pageError: error.message,
-        listHref,
+        listHref: listHref(filters),
+        includeLeaveModals: true,
         previousHref: '',
         nextHref: '',
         sortHrefs: {}
@@ -191,7 +225,8 @@ const requests = asyncHandler(async (req, res) => {
     departments: await departmentOptions(),
     options: await leaveService.formOptions(),
     pageError,
-    listHref,
+    listHref: listHref(filters),
+    includeLeaveModals: true,
     previousHref: listed.meta.page > 1 ? listHref(filters, { page: listed.meta.page - 1 }) : '',
     nextHref: listed.meta.page < listed.meta.totalPages ? listHref(filters, { page: listed.meta.page + 1 }) : '',
     sortHrefs: {
@@ -207,6 +242,9 @@ const requests = asyncHandler(async (req, res) => {
 const show = asyncHandler(async (req, res) => {
   try {
     const record = await leaveService.getById(req.params.id);
+    if (wantsJson(req)) {
+      return res.json({ ok: true, record });
+    }
     res.render('leaves/show', {
       title: 'Leave request',
       record,
@@ -214,6 +252,9 @@ const show = asyncHandler(async (req, res) => {
     });
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That leave request does not exist.');
+      }
       return renderMissing(res);
     }
 
@@ -221,10 +262,76 @@ const show = asyncHandler(async (req, res) => {
   }
 });
 
+const update = asyncHandler(async (req, res) => {
+  const result = validationResult(req);
+  const errors = fieldErrors(result);
+  const values = {
+    employee_id: req.body.employee_id || '',
+    leave_type: req.body.leave_type || '',
+    start_date: req.body.start_date || '',
+    end_date: req.body.end_date || '',
+    reason: req.body.reason || ''
+  };
+
+  if (!result.isEmpty()) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors, pageError: firstError(req), values });
+    }
+    redirectWithFlash(req, res, 'error', firstError(req), `/admin/leaves/${req.params.id}`);
+    return;
+  }
+
+  try {
+    const current = await leaveService.getById(req.params.id);
+    if (current.status !== 'Pending') {
+      throw new AppError('Only pending leave requests can be edited.', 422);
+    }
+
+    const record = await leaveService.update(req.params.id, {
+      employee_id: req.body.employee_id,
+      leave_type: req.body.leave_type,
+      start_date: req.body.start_date,
+      end_date: req.body.end_date,
+      reason: req.body.reason
+    });
+
+    if (wantsJson(req)) {
+      return jsonOk(req, res, {
+        message: 'Leave request was updated.',
+        redirect: '/admin/leaves/requests',
+        record
+      });
+    }
+
+    redirectWithFlash(req, res, 'success', 'Leave request was updated.', `/admin/leaves/${record.id}`);
+  } catch (error) {
+    if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That leave request does not exist.');
+      }
+      return renderMissing(res);
+    }
+
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message, values });
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, `/admin/leaves/${req.params.id}`);
+  }
+});
+
 async function decide(req, res, decision) {
   const pageError = firstError(req);
 
   if (pageError) {
+    if (wantsJson(req)) {
+      return jsonError(res, 422, { errors: fieldErrors(validationResult(req)), pageError });
+    }
+
     try {
       const record = await leaveService.getById(req.params.id);
       return res.status(422).render('leaves/show', {
@@ -248,20 +355,31 @@ async function decide(req, res, decision) {
       requireRemarks: decision === 'Rejected',
       markAttendance: decision === 'Approved'
     });
+    const message = decision === 'Approved' ? 'Leave request was approved.' : 'Leave request was rejected.';
+    if (wantsJson(req)) {
+      return jsonOk(req, res, { message, redirect: '/admin/leaves/requests' });
+    }
     redirectWithFlash(
       req,
       res,
       'success',
-      decision === 'Approved' ? 'Leave request was approved.' : 'Leave request was rejected.',
+      message,
       `/admin/leaves/${req.params.id}`
     );
   } catch (error) {
     if (error.statusCode === 404) {
+      if (wantsJson(req)) {
+        return jsonMissing(res, 'That leave request does not exist.');
+      }
       return renderMissing(res);
     }
 
     if (!error.isOperational) {
       throw error;
+    }
+
+    if (wantsJson(req)) {
+      return jsonError(res, error.statusCode || 422, { pageError: error.message });
     }
 
     const record = await leaveService.getById(req.params.id);
@@ -445,6 +563,7 @@ module.exports = {
   create,
   requests,
   show,
+  update,
   approve,
   reject,
   balances,

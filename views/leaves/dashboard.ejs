@@ -5,7 +5,7 @@
     <h1>Leave management</h1>
   </div>
   <div class="heading-actions">
-    <a class="btn btn-primary" href="/admin/leaves/create">Apply for leave</a>
+    <a class="btn btn-primary" href="/admin/leaves/requests?modal=create">Apply for leave</a>
     <a class="btn btn-outline-secondary" href="/admin/leaves/requests">Requests</a>
     <a class="btn btn-outline-secondary" href="/admin/leaves/balances">Balances</a>
     <a class="btn btn-outline-secondary" href="/admin/leaves/calendar">Calendar</a>
@@ -14,12 +14,12 @@
 </div>
 
 <section class="stat-grid" aria-label="Leave summary">
-  <article class="stat-card"><span><small>Total requests</small><strong data-stat="total"><%= total %></strong></span></article>
-  <article class="stat-card"><span><small>Pending</small><strong data-stat="pending"><%= pending %></strong></span></article>
-  <article class="stat-card"><span><small>Approved</small><strong data-stat="approved"><%= approved %></strong></span></article>
-  <article class="stat-card"><span><small>Rejected</small><strong data-stat="rejected"><%= rejected %></strong></span></article>
-  <article class="stat-card"><span><small>On leave today</small><strong data-stat="on_leave"><%= onLeave %></strong></span></article>
-  <article class="stat-card"><span><small>Approved days</small><strong data-stat="approved_days"><%= approvedDays %></strong></span></article>
+  <article class="stat-card"><span class="stat-icon stat-teal"><i class="bi bi-inboxes" aria-hidden="true"></i></span><span><small>Total requests</small><strong data-stat="total"><%= total %></strong></span></article>
+  <article class="stat-card"><span class="stat-icon stat-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><span><small>Pending</small><strong data-stat="pending"><%= pending %></strong></span></article>
+  <article class="stat-card"><span class="stat-icon stat-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span><small>Approved</small><strong data-stat="approved"><%= approved %></strong></span></article>
+  <article class="stat-card"><span class="stat-icon stat-rose"><i class="bi bi-x-circle" aria-hidden="true"></i></span><span><small>Rejected</small><strong data-stat="rejected"><%= rejected %></strong></span></article>
+  <article class="stat-card"><span class="stat-icon stat-blue"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span><span><small>On leave today</small><strong data-stat="on_leave"><%= onLeave %></strong></span></article>
+  <article class="stat-card"><span class="stat-icon stat-slate"><i class="bi bi-calendar-check" aria-hidden="true"></i></span><span><small>Approved days</small><strong data-stat="approved_days"><%= approvedDays %></strong></span></article>
 </section>
 <p class="chart-caption">On leave today counts employees with an approved request covering <%= today %>. Approved days add the stored duration of approved requests.</p>
 
@@ -58,7 +58,7 @@
             <td><%= row.total_days %></td>
             <td><%= formatDate(row.created_at) %></td>
             <td><span class="badge <%= leaveStatusBadge(row.status) %>"><%= row.status %></span></td>
-            <td><a href="/admin/leaves/<%= row.id %>">View</a></td>
+            <td><a href="/admin/leaves/requests?search=<%= encodeURIComponent(row.employee_code || '') %>">View</a></td>
           </tr>
         <% }) %>
       </tbody>
