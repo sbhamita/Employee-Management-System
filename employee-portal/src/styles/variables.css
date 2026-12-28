@@ -1,0 +1,33 @@
+:root {
+  --primary: #2563eb;
+  --primary-strong: #1d4ed8;
+  --primary-soft: #dbeafe;
+  --sidebar: #0f172a;
+  --sidebar-secondary: #1e293b;
+  --sidebar-text: #e2e8f0;
+  --sidebar-icon: #cbd5e1;
+  --sidebar-muted: #94a3b8;
+  --sidebar-hover: #1e40af;
+  --sidebar-active: #2563eb;
+  --sidebar-divider: #334155;
+  --page: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warning: #9a3412;
+  --warning-soft: #ffedd5;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --info: #0369a1;
+  --info-soft: #e0f2fe;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  --sidebar-width: 264px;
+  --topbar-height: 72px;
+  --control-height: 46px;
+  --font: "Segoe UI", system-ui, sans-serif;
+}

@@ -19,6 +19,10 @@ const selectSql = `
     e.salary,
     e.employment_status,
     e.profile_image,
+    e.account_status,
+    (e.password_hash IS NOT NULL) AS has_portal_password,
+    e.password_changed_at,
+    e.last_login_at,
     e.created_at,
     e.updated_at
   FROM employees AS e
@@ -106,6 +110,15 @@ async function findByEmail(email, connection) {
   const [rows] = await executor(connection).query(
     'SELECT id, email FROM employees WHERE email = ? LIMIT 1',
     [email]
+  );
+
+  return rows[0] || null;
+}
+
+async function findByCode(employeeCode, connection) {
+  const [rows] = await executor(connection).query(
+    'SELECT id, employee_code, email FROM employees WHERE employee_code = ? LIMIT 1',
+    [employeeCode]
   );
 
   return rows[0] || null;
@@ -201,6 +214,7 @@ module.exports = {
   list,
   findById,
   findByEmail,
+  findByCode,
   countByDepartment,
   countByDesignation,
   create,

@@ -14,6 +14,7 @@ const {
 } = require('../utils/attendance');
 const { wantsJson, jsonError, jsonOk, jsonMissing, fieldErrors: modalFieldErrors } = require('../utils/modalResponse');
 const Attendance = require('../models/Attendance');
+const employeePortalService = require('../services/employeePortalService');
 
 function redirectWithFlash(req, res, type, message, location) {
   req.session.flash = { type, message };
@@ -548,6 +549,47 @@ const exportCsv = asyncHandler(async (req, res) => {
   }
 });
 
+const corrections = asyncHandler(async (req, res) => {
+  const status = ['Pending', 'Approved', 'Rejected'].includes(req.query.status) ? req.query.status : 'Pending';
+  const rows = await employeePortalService.listCorrections(status);
+  res.render('attendance/corrections', {
+    title: 'Attendance corrections',
+    rows,
+    status
+  });
+});
+
+const correctionDocument = asyncHandler(async (req, res) => {
+  try {
+    const diskPath = await employeePortalService.adminCorrectionDocument(req.params.id);
+    res.setHeader('Cache-Control', 'no-store, private');
+    return res.download(diskPath);
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, '/admin/attendance/corrections');
+  }
+});
+
+const reviewCorrection = asyncHandler(async (req, res) => {
+  try {
+    await employeePortalService.reviewCorrection(req.params.id, {
+      adminId: req.session.admin.id,
+      decision: req.body.decision,
+      remarks: req.body.admin_remarks || ''
+    });
+    redirectWithFlash(req, res, 'success', 'Correction request was reviewed.', '/admin/attendance/corrections');
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, '/admin/attendance/corrections');
+  }
+});
+
 module.exports = {
   dashboard,
   markPage,
@@ -561,5 +603,8 @@ module.exports = {
   calendar,
   reports,
   exportCsv,
+  corrections,
+  correctionDocument,
+  reviewCorrection,
   badgeClass
 };

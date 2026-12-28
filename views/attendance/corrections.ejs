@@ -1,0 +1,80 @@
+<%- include('../layouts/admin-layout') %>
+<div class="page-heading page-heading-split">
+  <div>
+    <p class="eyebrow">Time</p>
+    <h1>Attendance corrections</h1>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-outline-secondary" href="/admin/attendance">Back to attendance</a>
+  </div>
+</div>
+
+<form class="panel filter-panel" method="get" action="/admin/attendance/corrections">
+  <div class="filter-grid">
+    <div>
+      <label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="Pending" <%= status === 'Pending' ? 'selected' : '' %>>Pending</option>
+        <option value="Approved" <%= status === 'Approved' ? 'selected' : '' %>>Approved</option>
+        <option value="Rejected" <%= status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Filter</button>
+    </div>
+  </div>
+</form>
+
+<section class="panel">
+  <% if (!rows.length) { %>
+    <p class="empty-state">No <%= status.toLowerCase() %> correction requests.</p>
+  <% } else { %>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>Requested status</th>
+            <th>Reason</th>
+            <th>Attachment</th>
+            <th>Review</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% rows.forEach((row) => { %>
+            <tr>
+              <td><%= row.first_name %> <%= row.last_name %><div class="text-muted"><%= row.employee_code %></div></td>
+              <td><%= row.attendance_date %></td>
+              <td><%= row.requested_status %></td>
+              <td><%= row.reason %></td>
+              <td>
+                <% if (row.document_path) { %>
+                  <a href="/admin/attendance/corrections/<%= row.id %>/document">Download</a>
+                <% } else { %>
+                  —
+                <% } %>
+              </td>
+              <td>
+                <% if (row.status === 'Pending') { %>
+                  <form method="post" action="/admin/attendance/corrections/<%= row.id %>/review" class="d-flex flex-column gap-2">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input class="form-control" name="admin_remarks" maxlength="500" placeholder="Remarks">
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-success" name="decision" value="Approved" type="submit">Approve</button>
+                      <button class="btn btn-sm btn-outline-danger" name="decision" value="Rejected" type="submit">Reject</button>
+                    </div>
+                  </form>
+                <% } else { %>
+                  <span class="badge <%= row.status === 'Approved' ? 'text-bg-success' : 'text-bg-danger' %>"><%= row.status %></span>
+                  <% if (row.admin_remarks) { %><div class="text-muted"><%= row.admin_remarks %></div><% } %>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+<%- include('../layouts/admin-end') %>

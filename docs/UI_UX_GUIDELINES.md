@@ -8,14 +8,14 @@ Defined on `:root` in `public/css/design-system.css`:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--primary` | `#2f4acb` | Primary actions and active navigation |
-| `--sidebar` | `#172033` | Sidebar background |
-| `--page` | `#f4f6fb` | Page background |
+| `--primary` | `#2563eb` | Primary actions and active navigation |
+| `--sidebar` | `#0f172a` | Sidebar background |
+| `--page` | `#f8fafc` | Page background |
 | `--card` | `#ffffff` | Cards and panels |
 | `--line` | `#e2e8f0` | Borders |
-| `--text` | `#1b2430` | Body text |
-| `--muted` | `#5b6775` | Secondary text |
-| `--danger` | `#b42318` | Errors and required markers |
+| `--text` | `#0f172a` | Body text |
+| `--muted` | `#475569` | Secondary text |
+| `--danger` | `#b91c1c` | Errors and required markers |
 | `--radius` | `12px` | Cards |
 | `--sidebar-width` | `264px` | Desktop sidebar |
 | `--navbar-height` | `64px` | Top bar |

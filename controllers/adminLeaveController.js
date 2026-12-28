@@ -9,6 +9,7 @@ const { toCsv, attachmentName } = require('../utils/csv');
 const { statusBadge, typeBadge, todayIso } = require('../utils/leave');
 const { wantsJson, jsonError, jsonOk, jsonMissing } = require('../utils/modalResponse');
 const AppError = require('../utils/AppError');
+const employeePortalService = require('../services/employeePortalService');
 
 function redirectWithFlash(req, res, type, message, location) {
   req.session.flash = { type, message };
@@ -355,6 +356,8 @@ async function decide(req, res, decision) {
       requireRemarks: decision === 'Rejected',
       markAttendance: decision === 'Approved'
     });
+    const reviewed = await leaveService.getById(req.params.id);
+    await employeePortalService.notifyLeaveDecision(reviewed, decision);
     const message = decision === 'Approved' ? 'Leave request was approved.' : 'Leave request was rejected.';
     if (wantsJson(req)) {
       return jsonOk(req, res, { message, redirect: '/admin/leaves/requests' });

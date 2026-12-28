@@ -401,6 +401,28 @@ async function aggregate({ from, to, departmentId }, connection) {
   return rows;
 }
 
+async function totalsForEmployee(employeeId, from, to, connection) {
+  const [rows] = await executor(connection).query(
+    `SELECT
+       COALESCE(SUM(status = 'Present'), 0) AS present_days,
+       COALESCE(SUM(status = 'Absent'), 0) AS absent_days,
+       COALESCE(SUM(status = 'Half Day'), 0) AS half_days,
+       COALESCE(SUM(status = 'Leave'), 0) AS leave_days,
+       COALESCE(SUM(status IN ('Present', 'Half Day') AND check_in > '09:30:00'), 0) AS late_days
+     FROM attendance
+     WHERE employee_id = ? AND attendance_date BETWEEN ? AND ?`,
+    [employeeId, from, to]
+  );
+
+  return {
+    present: Number(rows[0].present_days),
+    absent: Number(rows[0].absent_days),
+    half: Number(rows[0].half_days),
+    leave: Number(rows[0].leave_days),
+    late: Number(rows[0].late_days)
+  };
+}
+
 async function calendarCounts(from, to, employeeId, connection) {
   const params = [from, to];
   let employeeSql = '';
@@ -437,6 +459,7 @@ module.exports = {
   rosterForDate,
   employeeChoices,
   rowsForEmployee,
+  totalsForEmployee,
   aggregate,
   calendarCounts,
   create,

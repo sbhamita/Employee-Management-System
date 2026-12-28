@@ -15,7 +15,9 @@
     width: var(--sidebar-width) !important;
     height: 100vh;
     flex: 0 0 var(--sidebar-width);
-    border-right: 0;
+    border-right: 1px solid var(--sidebar-divider);
+    background: var(--sidebar) !important;
+    background-color: var(--sidebar) !important;
     visibility: visible !important;
     transform: none !important;
   }

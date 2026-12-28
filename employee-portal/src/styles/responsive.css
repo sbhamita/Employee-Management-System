@@ -1,0 +1,79 @@
+@media (max-width: 1199px) {
+  .stat-grid,
+  .leave-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-hero {
+    padding: 1.5rem;
+  }
+
+  .portal-sidebar {
+    position: fixed;
+    z-index: 20;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+  }
+
+  .portal-sidebar.is-open {
+    transform: none;
+  }
+
+  .portal-sidebar-close {
+    display: inline-flex;
+  }
+
+  .portal-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 15;
+  }
+
+  .stat-grid,
+  .split-grid,
+  .form-grid,
+  .detail-grid,
+  .leave-summary-grid,
+  .step-indicator {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .stat-grid,
+  .split-grid,
+  .form-grid,
+  .detail-grid,
+  .leave-summary-grid,
+  .welcome-card,
+  .welcome-copy,
+  .heading-row,
+  .portal-topbar,
+  .step-indicator {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .portal-user span,
+  .portal-date {
+    display: none;
+  }
+
+  .calendar-cell {
+    min-height: 58px;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+}

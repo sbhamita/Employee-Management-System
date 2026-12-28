@@ -28,14 +28,15 @@ INSERT INTO designations (department_id, designation_name, description) VALUES
 
 INSERT INTO employees (
   employee_code, first_name, last_name, email, phone, gender, date_of_birth,
-  address, department_id, designation_id, joining_date, salary, employment_status, profile_image
+  address, department_id, designation_id, joining_date, salary, employment_status, profile_image,
+  password_hash, account_status, password_changed_at
 ) VALUES
-  ('EMP001', 'Priya', 'Sharma', 'priya.sharma@ems.local', '9876543210', 'Female', '1992-04-12', '12 Park Street, Kolkata', 1, 1, '2022-01-10', 85000.00, 'Active', NULL),
-  ('EMP002', 'Arjun', 'Mehta', 'arjun.mehta@ems.local', '9876543211', 'Male', '1996-08-03', '44 Lake Road, Kolkata', 2, 4, '2023-03-15', 72000.00, 'Active', NULL),
-  ('EMP003', 'Neha', 'Kapoor', 'neha.kapoor@ems.local', '9876543212', 'Female', '1994-11-21', '8 MG Road, Bengaluru', 3, 5, '2021-07-01', 68000.00, 'Active', NULL),
-  ('EMP004', 'Rahul', 'Das', 'rahul.das@ems.local', '9876543213', 'Male', '1990-01-30', '19 Station Road, Howrah', 4, 6, '2020-09-18', 54000.00, 'Active', NULL),
-  ('EMP005', 'Ananya', 'Iyer', 'ananya.iyer@ems.local', '9876543214', 'Female', '1988-06-09', '5 Residency Road, Bengaluru', 2, 3, '2019-02-11', 110000.00, 'Active', NULL),
-  ('EMP006', 'Vikram', 'Singh', 'vikram.singh@ems.local', '9876543215', 'Male', '1998-12-02', '77 College Street, Kolkata', 1, 2, '2024-05-06', 42000.00, 'Inactive', NULL);
+  ('EMP001', 'Priya', 'Sharma', 'priya.sharma@ems.local', '9876543210', 'Female', '1992-04-12', '12 Park Street, Kolkata', 1, 1, '2022-01-10', 85000.00, 'Active', NULL, '$2b$10$rgI7/UILE5kQpI4f2Hs36eO0ef6FsHy.VTxcVQtUgRp9Q3cLWtj1W', 'Active', NOW()),
+  ('EMP002', 'Arjun', 'Mehta', 'arjun.mehta@ems.local', '9876543211', 'Male', '1996-08-03', '44 Lake Road, Kolkata', 2, 4, '2023-03-15', 72000.00, 'Active', NULL, '$2b$10$rgI7/UILE5kQpI4f2Hs36eO0ef6FsHy.VTxcVQtUgRp9Q3cLWtj1W', 'Active', NOW()),
+  ('EMP003', 'Neha', 'Kapoor', 'neha.kapoor@ems.local', '9876543212', 'Female', '1994-11-21', '8 MG Road, Bengaluru', 3, 5, '2021-07-01', 68000.00, 'Active', NULL, '$2b$10$rgI7/UILE5kQpI4f2Hs36eO0ef6FsHy.VTxcVQtUgRp9Q3cLWtj1W', 'Active', NOW()),
+  ('EMP004', 'Rahul', 'Das', 'rahul.das@ems.local', '9876543213', 'Male', '1990-01-30', '19 Station Road, Howrah', 4, 6, '2020-09-18', 54000.00, 'Active', NULL, '$2b$10$rgI7/UILE5kQpI4f2Hs36eO0ef6FsHy.VTxcVQtUgRp9Q3cLWtj1W', 'Active', NOW()),
+  ('EMP005', 'Ananya', 'Iyer', 'ananya.iyer@ems.local', '9876543214', 'Female', '1988-06-09', '5 Residency Road, Bengaluru', 2, 3, '2019-02-11', 110000.00, 'Active', NULL, '$2b$10$rgI7/UILE5kQpI4f2Hs36eO0ef6FsHy.VTxcVQtUgRp9Q3cLWtj1W', 'Active', NOW()),
+  ('EMP006', 'Vikram', 'Singh', 'vikram.singh@ems.local', '9876543215', 'Male', '1998-12-02', '77 College Street, Kolkata', 1, 2, '2024-05-06', 42000.00, 'Inactive', NULL, NULL, 'Disabled', NULL);
 
 INSERT INTO attendance (employee_id, attendance_date, status, check_in, check_out) VALUES
   (1, '2026-12-01', 'Present', '09:05:00', '18:02:00'),

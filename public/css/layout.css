@@ -10,7 +10,6 @@ body {
 }
 
 .admin-sidebar {
-  background: var(--sidebar);
   --bs-offcanvas-width: var(--sidebar-width);
 }
 
@@ -20,7 +19,7 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: #fff;
+  color: var(--sidebar-text);
   text-decoration: none;
 }
 
@@ -28,9 +27,7 @@ body {
   padding: var(--space-2) 20px 18px;
 }
 
-.sidebar-brand small,
-.sidebar-nav a,
-.sidebar-logout button {
+.sidebar-brand small {
   color: var(--sidebar-muted);
 }
 
@@ -76,14 +73,8 @@ body {
   text-align: center;
 }
 
-.sidebar-nav a:hover,
-.sidebar-logout button:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
 .sidebar-nav a.is-active {
-  background: var(--primary);
+  background: var(--sidebar-active);
   color: #fff;
 }
 

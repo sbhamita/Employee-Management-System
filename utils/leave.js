@@ -12,7 +12,7 @@ const {
 const ADMIN_TYPES = ['Casual Leave', 'Sick Leave', 'Earned Leave', 'Unpaid Leave', 'Other'];
 const LEGACY_TYPES = ['Annual', 'Sick', 'Unpaid'];
 const FILTER_TYPES = [...ADMIN_TYPES, ...LEGACY_TYPES];
-const STATUSES = ['Pending', 'Approved', 'Rejected'];
+const STATUSES = ['Pending', 'Approved', 'Rejected', 'Cancelled'];
 const BALANCE_TYPES = ['Casual Leave', 'Sick Leave', 'Earned Leave'];
 
 function balanceBucket(leaveType) {
@@ -61,6 +61,10 @@ function statusBadge(status) {
 
   if (status === 'Rejected') {
     return 'text-bg-danger';
+  }
+
+  if (status === 'Cancelled') {
+    return 'text-bg-secondary';
   }
 
   return 'text-bg-warning';

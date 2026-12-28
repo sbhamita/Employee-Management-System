@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const { isProduction, buildSessionMiddleware } = require('./config/session');
 const apiRoutes = require('./routes/apiRoutes');
 const apiV1Routes = require('./routes/apiV1Routes');
+const employeePortalRoutes = require('./routes/employeePortalRoutes');
 const adminAuthRoutes = require('./routes/adminAuthRoutes');
 const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
 const adminEmployeeRoutes = require('./routes/adminEmployeeRoutes');
@@ -68,12 +69,28 @@ if (isProduction) {
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 const corsOrigin = process.env.CORS_ORIGIN;
+const allowedOrigins = new Set();
 
 if (corsOrigin && corsOrigin !== '*') {
+  allowedOrigins.add(corsOrigin);
+}
+
+if (!isProduction) {
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
+
+if (allowedOrigins.size > 0) {
   app.use((req, res, next) => {
-    res.setHeader('Access-Control-Allow-Origin', corsOrigin);
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+    const requestOrigin = req.headers.origin;
+
+    if (requestOrigin && allowedOrigins.has(requestOrigin)) {
+      res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Vary', 'Origin');
+    }
+
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, X-CSRF-Token');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
 
     if (req.method === 'OPTIONS') {
@@ -125,6 +142,7 @@ app.get('/', (req, res) => {
   });
 });
 
+app.use('/api/v1/employee', noCache, apiRateLimit, employeePortalRoutes);
 app.use('/api/v1', noCache, apiRateLimit, apiV1Routes);
 app.use('/api', noCache, apiRateLimit, apiRoutes);
 app.use('/admin', noCache);

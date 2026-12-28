@@ -3,6 +3,7 @@ const asyncHandler = require('../middleware/asyncHandler');
 const departmentService = require('../services/departmentService');
 const designationService = require('../services/designationService');
 const employeeService = require('../services/employeeService');
+const employeeAuthService = require('../services/employeeAuthService');
 const { peekNextEmployeeCode } = require('../utils/generateEmployeeId');
 const { removeStored } = require('../utils/profileImage');
 const { wantsJson, jsonError, jsonOk, jsonMissing } = require('../utils/modalResponse');
@@ -211,7 +212,8 @@ const show = asyncHandler(async (req, res) => {
     res.locals.activeNav = 'employees';
     res.render('employees/show', {
       title: `${employee.first_name} ${employee.last_name}`,
-      employee
+      employee,
+      csrfToken: res.locals.csrfToken
     });
   } catch (error) {
     if (error.statusCode === 404) {
@@ -394,6 +396,78 @@ const remove = asyncHandler(async (req, res) => {
   }
 });
 
+const registrations = asyncHandler(async (req, res) => {
+  const rows = await employeeAuthService.listRegistrations();
+  res.locals.activeNav = 'registrations';
+  res.render('employees/registrations', {
+    title: 'Employee registrations',
+    rows
+  });
+});
+
+const reviewRegistration = asyncHandler(async (req, res) => {
+  if (!validationResult(req).isEmpty()) {
+    redirectWithFlash(req, res, 'error', 'That registration does not exist.', '/admin/employees/registrations');
+    return;
+  }
+
+  try {
+    await employeeAuthService.reviewRegistration(req.params.id, req.body.decision);
+    const approved = req.body.decision === 'approve';
+    redirectWithFlash(
+      req,
+      res,
+      'success',
+      approved ? 'Employee registration was approved.' : 'Employee registration was rejected.',
+      '/admin/employees/registrations'
+    );
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, '/admin/employees/registrations');
+  }
+});
+
+const activateAccount = asyncHandler(async (req, res) => {
+  if (!validationResult(req).isEmpty()) {
+    redirectWithFlash(req, res, 'error', 'That employee record does not exist.', '/admin/employees');
+    return;
+  }
+
+  try {
+    await employeeAuthService.activateAccount(req.params.id, req.body.password, {
+      accountStatus: 'Active'
+    });
+    redirectWithFlash(req, res, 'success', 'Employee portal access was activated.', `/admin/employees/${req.params.id}`);
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, `/admin/employees/${req.params.id}`);
+  }
+});
+
+const disableAccount = asyncHandler(async (req, res) => {
+  if (!validationResult(req).isEmpty()) {
+    redirectWithFlash(req, res, 'error', 'That employee record does not exist.', '/admin/employees');
+    return;
+  }
+
+  try {
+    await employeeAuthService.disableAccount(req.params.id);
+    redirectWithFlash(req, res, 'success', 'Employee portal access was disabled.', `/admin/employees/${req.params.id}`);
+  } catch (error) {
+    if (!error.isOperational) {
+      throw error;
+    }
+
+    redirectWithFlash(req, res, 'error', error.message, `/admin/employees/${req.params.id}`);
+  }
+});
+
 module.exports = {
   index,
   createPage,
@@ -401,5 +475,9 @@ module.exports = {
   show,
   editPage,
   update,
-  remove
+  remove,
+  registrations,
+  reviewRegistration,
+  activateAccount,
+  disableAccount
 };

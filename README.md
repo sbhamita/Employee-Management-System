@@ -1,6 +1,6 @@
 # Employee Management System
 
-Admin application for managing employees, departments, designations, attendance, and leave. Pages are server-rendered with EJS. Records are stored in MySQL. The same operations are available through a versioned REST API.
+Admin application for managing employees, departments, designations, attendance, and leave. Pages are server-rendered with EJS. Records are stored in MySQL. The same operations are available through a versioned REST API. Employees use a separate React portal for their own profile, attendance, leave, and notifications.
 
 ## Project overview
 
@@ -15,6 +15,7 @@ The system gives an administrator one place to keep people records, organization
 - Attendance marking, history, calendar, reports, and CSV export
 - Leave applications, approval and rejection, balances, calendar, reports, and CSV export
 - REST API at `/api/v1`, plus a compatibility prefix at `/api`
+- React employee portal for registration, login, dashboard, profile, attendance, leave, and notifications
 - Automated tests, Postman collection, schema, seed data, and deployment notes
 
 ### Technology stack
@@ -23,7 +24,7 @@ The system gives an administrator one place to keep people records, organization
 | --- | --- |
 | Runtime | Node.js 18+ |
 | Server | Express.js |
-| Views | EJS, Bootstrap 5, Bootstrap Icons, Chart.js, shared CSS design system |
+| Views | EJS admin dashboard and a separate React employee portal |
 | Database | MySQL 8 with mysql2 |
 | Auth | bcrypt, express-session, express-mysql-session |
 | Validation and uploads | express-validator, Multer |
@@ -105,7 +106,7 @@ Local development sign-in after seed import:
 
 Change that password before any shared or production use.
 
-If the database was created before later phases, run the files in `database/migrations/` once each, in numeric order. A fresh `schema.sql` import already includes those changes.
+If the database was created before later phases, run the files in `database/migrations/` once each, in numeric order. A fresh `schema.sql` import already includes those changes. For an existing database, `npm run db:employee-portal` adds the employee login columns and portal tables without dropping current rows.
 
 ### Admin creation
 
@@ -141,6 +142,12 @@ Local URL: [http://localhost:3000](http://localhost:3000)
 
 Admin login: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
 
+Employee portal, after `cd employee-portal && npm install && npm run dev`: [http://localhost:5173](http://localhost:5173)
+
+Seeded employee login: `priya.sharma@ems.local` / `Employee@12345`
+
+See [docs/EMPLOYEE_PORTAL_SETUP.md](docs/EMPLOYEE_PORTAL_SETUP.md) and [docs/EMPLOYEE_REGISTRATION_GUIDE.md](docs/EMPLOYEE_REGISTRATION_GUIDE.md). New portal registrations stay pending until an administrator approves them at `/admin/employees/registrations`.
+
 Health check: [http://localhost:3000/health](http://localhost:3000/health)
 
 A successful health response reports `application` and `database` as `up`. It does not return credentials.
@@ -157,7 +164,7 @@ A successful health response reports `application` and `database` as `up`. It do
 
 ### Employee management
 
-`/admin/employees` lists, searches, filters, and paginates employees. Admins can add, view, edit, and delete employees, including a JPG, PNG, or WEBP profile picture up to 2 MB.
+`/admin/employees` lists, searches, filters, and paginates employees. Admins can add, view, edit, and delete employees, including a JPG, PNG, or WEBP profile picture up to 2 MB. `/admin/employees/registrations` reviews pending employee portal registrations.
 
 ### Department management
 
@@ -223,7 +230,7 @@ npm run leave:test
 
 Latest recorded results are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md). CRUD rules are in [docs/CRUD_VALIDATION_REPORT.md](docs/CRUD_VALIDATION_REPORT.md). UI standards are in [docs/UI_UX_GUIDELINES.md](docs/UI_UX_GUIDELINES.md). The layout redesign is recorded in [docs/UI_UX_REDESIGN_REPORT.md](docs/UI_UX_REDESIGN_REPORT.md). Modal CRUD is recorded in [docs/UI_UX_MODAL_REDESIGN_REPORT.md](docs/UI_UX_MODAL_REDESIGN_REPORT.md).
 
-Admin pages load Bootstrap, Bootstrap Icons, and `/css/admin.css`. That stylesheet imports the shared design system, layout, components, forms, modals, tables, dashboard, auth, and responsive files. Listing pages load `/js/modal-manager.js` and the module script for that page. No extra frontend build step is required. Modal CRUD behavior is recorded in [docs/UI_UX_MODAL_REDESIGN_REPORT.md](docs/UI_UX_MODAL_REDESIGN_REPORT.md).
+Admin pages load Bootstrap, Bootstrap Icons, and `/css/admin.css`. That stylesheet imports the shared design system, layout, sidebar, components, forms, modals, tables, dashboard, auth, and responsive files. Employee portal visual standards are recorded in [docs/EMPLOYEE_PORTAL_UI_UX_IMPROVEMENT.md](docs/EMPLOYEE_PORTAL_UI_UX_IMPROVEMENT.md). Listing pages load `/js/modal-manager.js` and the module script for that page. No extra frontend build step is required. Modal CRUD behavior is recorded in [docs/UI_UX_MODAL_REDESIGN_REPORT.md](docs/UI_UX_MODAL_REDESIGN_REPORT.md).
 
 ### Postman
 
@@ -262,7 +269,8 @@ employee_ms/
 ├── scripts/                Admin creation and module checks
 ├── tests/                  Version 1 API and security tests
 ├── postman/                API collections and environment
-├── docs/                   API, security, deployment, backup, overview
+├── docs/                   API, security, deployment, backup, overview, employee portal
+├── employee-portal/        React employee self-service application
 ├── app.js
 ├── server.js
 ├── .env.example
@@ -289,7 +297,8 @@ See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for the matching URLs.
 
 ## Known limitations
 
-- There is no employee self-service login. An admin records attendance and leave.
+- Payroll and a general employee document library are not implemented. Leave supporting documents can be downloaded by the owning employee.
+- Password-reset links are written to the development log because no mail service is configured.
 - Development sessions are stored in memory unless `SESSION_STORE=mysql`. A restart signs everyone out.
 - Login rate limiting is in memory for the current process.
 - Firefox was not installed on the verification machine.
@@ -298,8 +307,8 @@ See [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) for the matching URLs.
 
 ## Future improvements
 
-- Employee self-service attendance and leave requests
-- Email notices for leave decisions
+- Email delivery for password resets and leave decisions
+- Payroll and employee document pages
 - Shared session and rate-limit storage for multiple Node processes
 - Broader unit coverage for attendance reports, calendars, and leave review branches
 - Automated browser tests for Edge and Firefox

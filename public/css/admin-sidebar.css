@@ -1,0 +1,84 @@
+.admin-sidebar,
+.admin-sidebar.offcanvas-lg {
+  background: var(--sidebar) !important;
+  background-color: var(--sidebar) !important;
+  color: var(--sidebar-text);
+  border-right: 1px solid var(--sidebar-divider);
+  --bs-offcanvas-bg: var(--sidebar);
+  --bs-offcanvas-color: var(--sidebar-text);
+}
+
+.admin-sidebar .offcanvas-body {
+  background: var(--sidebar);
+}
+
+.admin-sidebar .offcanvas-header {
+  border-bottom: 1px solid var(--sidebar-divider);
+}
+
+.admin-sidebar .btn-close {
+  filter: invert(1) grayscale(1);
+  opacity: 0.9;
+}
+
+.sidebar-brand,
+.sidebar-nav a,
+.sidebar-logout button {
+  color: var(--sidebar-text);
+}
+
+.sidebar-brand small,
+.sidebar-nav a,
+.sidebar-logout button {
+  color: var(--sidebar-text);
+}
+
+.sidebar-brand small {
+  color: var(--sidebar-muted);
+}
+
+.sidebar-nav i,
+.sidebar-logout i {
+  color: var(--sidebar-icon);
+}
+
+.sidebar-nav a,
+.sidebar-logout button {
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-nav a:hover,
+.sidebar-logout button:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+
+.sidebar-nav a:hover i,
+.sidebar-logout button:hover i {
+  color: #fff;
+}
+
+.sidebar-nav a.is-active {
+  background: var(--sidebar-active);
+  color: #fff;
+}
+
+.sidebar-nav a.is-active i {
+  color: #fff;
+}
+
+.sidebar-nav a:focus-visible,
+.sidebar-logout button:focus-visible,
+.sidebar-brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.sidebar-logout {
+  border-top: 1px solid var(--sidebar-divider);
+}
+
+.offcanvas-backdrop.show {
+  background: #0f172a;
+  opacity: 0.55;
+}

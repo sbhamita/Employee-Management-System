@@ -1,0 +1,8 @@
+@import "./variables.css";
+@import "./global.css";
+@import "./layout.css";
+@import "./components.css";
+@import "./forms.css";
+@import "./auth.css";
+@import "./dashboard.css";
+@import "./responsive.css";

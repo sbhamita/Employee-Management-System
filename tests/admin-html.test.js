@@ -35,6 +35,7 @@ describe('Admin HTML forms', () => {
     const paths = [
       '/admin/dashboard',
       '/admin/employees',
+      '/admin/employees/registrations',
       '/admin/employees/create',
       '/admin/departments',
       '/admin/departments/create',

@@ -1,0 +1,75 @@
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr);
+  background: var(--page);
+}
+
+.auth-hero {
+  background: var(--sidebar);
+  color: #fff;
+  padding: 3rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.auth-hero .portal-brand strong {
+  color: #fff;
+}
+
+.auth-hero .portal-brand small {
+  color: var(--sidebar-muted);
+}
+
+.auth-hero h2 {
+  color: #fff;
+  font-size: 2rem;
+  margin: 0;
+}
+
+.auth-hero p,
+.auth-hero li {
+  color: var(--sidebar-text);
+}
+
+.auth-hero ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: min(460px, 100%);
+}
+
+.auth-card-wide {
+  width: min(760px, 100%);
+}
+
+.auth-card h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+}
+
+.auth-card > p {
+  color: var(--muted);
+}
+
+.success-screen {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+
+.success-screen h1 {
+  margin: 0;
+}

@@ -17,3 +17,7 @@ playwright-report/
 coverage/
 .env.*
 !.env.example
+employee-portal/node_modules/
+employee-portal/dist/
+employee-portal/.env
+tmp-employee-hash.txt

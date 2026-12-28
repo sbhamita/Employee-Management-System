@@ -216,6 +216,23 @@ async function update(id, input) {
   });
 }
 
+async function cancel(id, employeeId) {
+  return withTransaction(async (connection) => {
+    const current = await Leave.findById(id, connection, { lock: true });
+
+    if (!current || Number(current.employee_id) !== Number(employeeId)) {
+      throw new AppError('Leave request not found', 404);
+    }
+
+    if (current.status !== 'Pending') {
+      throw new AppError('Only pending leave requests can be cancelled.', 409);
+    }
+
+    await Leave.update(id, { status: 'Cancelled' }, connection);
+    return decorate(await Leave.findById(id, connection));
+  });
+}
+
 async function review(id, decision, { adminId = null, remarks = '', requireRemarks = false, markAttendance = false } = {}) {
   const note = String(remarks || '').trim();
 
@@ -696,6 +713,7 @@ module.exports = {
   update,
   updateStatus,
   remove,
+  cancel,
   review,
   listAdmin,
   dashboard,
